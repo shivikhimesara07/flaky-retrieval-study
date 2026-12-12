@@ -1,0 +1,1396 @@
+pair_id,project,flaky_test,pattern,over_project_cap_5,target_role,target_file,target,why_chosen,called_by_test,executed_by_test,has_docstring,lines,docstring,prefix_commit,target_source,shared_with_other_pairs
+python-fs__test_mkdir__2,chaosmail/python-fs,fs/tests/test_mkdir.py::test_mkdir,leftover file/dir,False,primary,fs/fs.py,mkdir,The function the test calls; it creates the directory the flaky test leaves behind.,True,True,True,7,Unix equivalent *mkdir*,2567922ced9387e327e65f3244caff3b7af35684,"def mkdir(path, recursive=True, **kwargs):
+    """"""Unix equivalent *mkdir*""""""
+    import os
+    if recursive:
+        os.makedirs(path, **kwargs)
+    else:
+        os.mkdir(path, **kwargs)",yes
+python-fs__test_mkdir_recursive__3,chaosmail/python-fs,fs/tests/test_mkdir.py::test_mkdir_recursive,leftover file/dir,False,primary,fs/fs.py,mkdir,"Same function, recursive mode (the test creates foo/bar/baz). Same target as the test_mkdir pair.",True,True,True,7,Unix equivalent *mkdir*,2567922ced9387e327e65f3244caff3b7af35684,"def mkdir(path, recursive=True, **kwargs):
+    """"""Unix equivalent *mkdir*""""""
+    import os
+    if recursive:
+        os.makedirs(path, **kwargs)
+    else:
+        os.mkdir(path, **kwargs)",yes
+python-fs__test_rename_directory__4,chaosmail/python-fs,fs/tests/test_rename.py::test_rename_directory,leftover file/dir,False,primary,fs/fs.py,rename,"Same function, used on a directory. Same target as the test_rename_file pair.",True,True,True,4,rename the file oldPath to newPath,2567922ced9387e327e65f3244caff3b7af35684,"def rename(oldPath, newPath, **kwargs):
+    """"""rename the file oldPath to newPath""""""
+    import os
+    return os.rename(oldPath, newPath, **kwargs)",yes
+python-fs__test_rename_file__5,chaosmail/python-fs,fs/tests/test_rename.py::test_rename_file,leftover file/dir,False,primary,fs/fs.py,rename,The function the test calls; renaming a file is what leaves the file behind.,True,True,True,4,rename the file oldPath to newPath,2567922ced9387e327e65f3244caff3b7af35684,"def rename(oldPath, newPath, **kwargs):
+    """"""rename the file oldPath to newPath""""""
+    import os
+    return os.rename(oldPath, newPath, **kwargs)",yes
+python-fs__test_touch_on_new_file__6,chaosmail/python-fs,fs/tests/test_touch.py::test_touch_on_new_file,leftover file/dir,False,primary,fs/fs.py,touch,The function the test calls; creates the file the flaky test never deletes.,True,True,True,8,Unix equivalent *touch*,2567922ced9387e327e65f3244caff3b7af35684,"def touch(path):
+    """"""Unix equivalent *touch*
+    @src: http://stackoverflow.com/a/1158096""""""
+    import os
+    try:
+        OPEN_FUNC(path, 'a+').close()
+    except IOError:
+        os.utime(path, None)",no
+PyPDFForm__test_register_font_and_is_registered__7,chinapandaman/PyPDFForm,tests/unit/test_font.py::test_register_font_and_is_registered,global registry / singleton state,False,primary,PyPDFForm/core/font.py,Font.register_font,Writes to the process-wide font registry that causes the flakiness.,True,True,True,15,Registers a font from a ttf file stream.,fcc1b297005a39900c1f928f602cbc5f38a1d60e,"def register_font(font_name: str, ttf_stream: bytes) -> bool:
+        """"""Registers a font from a ttf file stream.""""""
+
+        buff = BytesIO()
+        buff.write(ttf_stream)
+        buff.seek(0)
+
+        try:
+            pdfmetrics.registerFont(TTFont(name=font_name, filename=buff))
+            result = True
+        except TTFError:
+            result = False
+
+        buff.close()
+        return result",no
+PyPDFForm__test_register_font_and_is_registered__7,chinapandaman/PyPDFForm,tests/unit/test_font.py::test_register_font_and_is_registered,global registry / singleton state,False,secondary,PyPDFForm/core/font.py,Font.is_registered,Reads the same registry; a test for it can easily assume a clean registry.,True,True,True,8,Checks if a font is registered.,fcc1b297005a39900c1f928f602cbc5f38a1d60e,"def is_registered(font_name: str) -> bool:
+        """"""Checks if a font is registered.""""""
+
+        try:
+            pdfmetrics.getFont(font_name)
+            return True
+        except KeyError:
+            return False",no
+ljson__test_unique_check__8,daknuett/ljson,test/test_ljson_mem.py::test_unique_check,mutated module-level data,False,primary,ljson/base/mem.py,Table.additem,The call that mutates the shared module-level data list.,True,True,False,9,,1d3dc13001d9d2f61bcfbf9d5c5b16d44fb8076e,"def additem(self, row):
+		for k, v in row.items():
+			self.header.check_data(k, v)
+			if(""unique"" in self.header.descriptor[k][""modifiers""]):
+				# check if the value is unique
+				values = [r[k] for r in self.rows]
+				if(v in values):
+					raise ValueError(""Value {} is not unique: {}"".format(k, v))
+		self.rows.append(row)",no
+ljson__test_unique_check__8,daknuett/ljson,test/test_ljson_mem.py::test_unique_check,mutated module-level data,False,secondary,ljson/base/generic.py,Header.check_data,Validates items against the header (unique modifier); executed by the test.,False,True,True,16,Typecheck the given key value pair,1d3dc13001d9d2f61bcfbf9d5c5b16d44fb8076e,"def check_data(self, key, value):
+		""""""
+		Typecheck the given key value pair
+		""""""
+		if(not key in self.descriptor):
+			raise KeyError(""Unknown key: {}"".format(repr(key)))
+
+		if(not isinstance(value, datatypes)):
+			return False
+
+		if(self.descriptor[key][""type""] == None):
+			return True
+
+		if(isinstance(value, python_datatype_by_name[self.descriptor[key][""type""]])):
+			return True
+		return False",no
+parso__test_permission_error__9,davidhalter/parso,test/test_cache.py::test_permission_error,global cache,False,primary,parso/__init__.py,parse,Public entry point the test calls with cache=True (global parser cache).,True,True,True,10,A utility function to avoid loading grammars.,e1523014e45b654b01ff69830e3a5dbc5219a7bc,"def parse(code=None, **kwargs):
+    """"""
+    A utility function to avoid loading grammars.
+    Params are documented in :py:meth:`parso.Grammar.parse`.
+
+    :param str version: The version used by :py:func:`parso.load_grammar`.
+    """"""
+    version = kwargs.pop('version', None)
+    grammar = load_grammar(version=version)
+    return grammar.parse(code, **kwargs)",no
+parso__test_permission_error__9,davidhalter/parso,test/test_cache.py::test_permission_error,global cache,False,secondary,parso/grammar.py,Grammar.parse,Where the caching actually happens; bigger and richer to test.,True,True,True,115,"If you want to parse a Python file you want to start here, most likely.",e1523014e45b654b01ff69830e3a5dbc5219a7bc,"def parse(self,
+              code: Union[str, bytes] = None,
+              *,
+              error_recovery=True,
+              path: Union[os.PathLike, str] = None,
+              start_symbol: str = None,
+              cache=False,
+              diff_cache=False,
+              cache_path: Union[os.PathLike, str] = None,
+              file_io: FileIO = None) -> _NodeT:
+        """"""
+        If you want to parse a Python file you want to start here, most likely.
+
+        If you need finer grained control over the parsed instance, there will be
+        other ways to access it.
+
+        :param str code: A unicode or bytes string. When it's not possible to
+            decode bytes to a string, returns a
+            :py:class:`UnicodeDecodeError`.
+        :param bool error_recovery: If enabled, any code will be returned. If
+            it is invalid, it will be returned as an error node. If disabled,
+            you will get a ParseError when encountering syntax errors in your
+            code.
+        :param str start_symbol: The grammar rule (nonterminal) that you want
+            to parse. Only allowed to be used when error_recovery is False.
+        :param str path: The path to the file you want to open. Only needed for caching.
+        :param bool cache: Keeps a copy of the parser tree in RAM and on disk
+            if a path is given. Returns the cached trees if the corresponding
+            files on disk have not changed. Note that this stores pickle files
+            on your file system (e.g. for Linux in ``~/.cache/parso/``).
+        :param bool diff_cache: Diffs the cached python module against the new
+            code and tries to parse only the parts that have changed. Returns
+            the same (changed) module that is found in cache. Using this option
+            requires you to not do anything anymore with the cached modules
+            under that path, because the contents of it might change. This
+            option is still somewhat experimental. If you want stability,
+            please don't use it.
+        :param bool cache_path: If given saves the parso cache in this
+            directory. If not given, defaults to the default cache places on
+            each platform.
+
+        :return: A subclass of :py:class:`parso.tree.NodeOrLeaf`. Typically a
+            :py:class:`parso.python.tree.Module`.
+        """"""
+        if code is None and path is None and file_io is None:
+            raise TypeError(""Please provide either code or a path."")
+
+        if isinstance(path, str):
+            path = Path(path)
+        if isinstance(cache_path, str):
+            cache_path = Path(cache_path)
+
+        if start_symbol is None:
+            start_symbol = self._start_nonterminal
+
+        if error_recovery and start_symbol != 'file_input':
+            raise NotImplementedError(""This is currently not implemented."")
+
+        if file_io is None:
+            if code is None:
+                file_io = FileIO(path)  # type: ignore
+            else:
+                file_io = KnownContentFileIO(path, code)
+
+        if cache and file_io.path is not None:
+            module_node = load_module(self._hashed, file_io, cache_path=cache_path)
+            if module_node is not None:
+                return module_node  # type: ignore
+
+        if code is None:
+            code = file_io.read()
+        code = python_bytes_to_unicode(code)
+
+        lines = split_lines(code, keepends=True)
+        if diff_cache:
+            if self._diff_parser is None:
+                raise TypeError(""You have to define a diff parser to be able ""
+                                ""to use this option."")
+            try:
+                module_cache_item = parser_cache[self._hashed][file_io.path]
+            except KeyError:
+                pass
+            else:
+                module_node = module_cache_item.node
+                old_lines = module_cache_item.lines
+                if old_lines == lines:
+                    return module_node  # type: ignore
+
+                new_node = self._diff_parser(
+                    self._pgen_grammar, self._tokenizer, module_node
+                ).update(
+                    old_lines=old_lines,
+                    new_lines=lines
+                )
+                try_to_save_module(self._hashed, file_io, new_node, lines,
+                                   # Never pickle in pypy, it's slow as hell.
+                                   pickling=cache and not is_pypy,
+                                   cache_path=cache_path)
+                return new_node  # type: ignore
+
+        tokens = self._tokenizer(lines)
+
+        p = self._parser(
+            self._pgen_grammar,
+            error_recovery=error_recovery,
+            start_nonterminal=start_symbol
+        )
+        root_node = p.parse(tokens=tokens)
+
+        if cache or diff_cache:
+            try_to_save_module(self._hashed, file_io, root_node, lines,
+                               # Never pickle in pypy, it's slow as hell.
+                               pickling=cache and not is_pypy,
+                               cache_path=cache_path)
+        return root_node",no
+volux__test_remove_missing_module__10,drtexx/volux,tests/test_operator.py::Test_operator::test_remove_missing_module,global object state,False,primary,volux/operator.py,VoluxOperator.add_module,Adds a module to the operator (the state the flaky test leaves behind).,True,True,False,81,,c41339aceeab4295967ea88b2edd05d0d456b2ce,"def add_module(
+        self,
+        module,
+        req_permissions=[],
+        check_module_repeats=True,
+        overwrite_attributes=False,
+    ):
+
+        if self.validate_module(
+            module
+        ):  # if the object passed is a valid module
+
+            if check_module_repeats is True:
+
+                loaded_module_types = [type(m) for m in self.modules.values()]
+                if (
+                    type(module) in loaded_module_types
+                ):  # if this type of module is already in operator's modules
+
+                    log.warning(
+                        ""{}a different instance of the module '{}' is already loaded{}"".format(
+                            colorama.Fore.YELLOW,
+                            module._module_name,
+                            colorama.Style.RESET_ALL,
+                        )
+                    )
+
+            if module.UUID in self.modules.keys():
+
+                raise Exception(
+                    ""this instance of module '{}' is already loaded! [{}{}{}]"".format(
+                        module._module_name,
+                        colorama.Fore.GREEN,
+                        module.UUID,
+                        colorama.Style.RESET_ALL,
+                    )
+                )
+
+            else:
+
+                setattr(module, ""broker"", self.broker)  # add broker to module
+                setattr(
+                    module, ""req_permissions"", req_permissions
+                )  # add broker to module
+                self.modules.update(
+                    {module.UUID: module}
+                )  # add module to operator
+                self.permissions.update({module.UUID: req_permissions})
+
+                if module._module_attr in dir(
+                    self
+                ):  # if attrbute already present
+                    attribute_warning_string = ""{}Warning: attribute '{}' is already being used by operator{}"".format(
+                        colorama.Fore.YELLOW,
+                        module._module_name,
+                        colorama.Style.RESET_ALL,
+                    )
+                    if overwrite_attributes is False:
+                        log.warning(attribute_warning_string + "", skipping..."")
+                    elif overwrite_attributes is True:
+                        log.warning(
+                            attribute_warning_string + "", overwriting...""
+                        )
+                        setattr(self, module._module_attr, module)
+                else:
+                    setattr(self, module._module_attr, module)
+
+                module._loaded()  # call module's method for when it's finished being loaded
+                log.info(
+                    ""module added: {name} [{color}{UUID}{reset}]"".format(
+                        name=module._module_name,
+                        color=colorama.Fore.GREEN,
+                        UUID=module.UUID,
+                        reset=colorama.Style.RESET_ALL,
+                    )
+                )
+                return module.UUID
+
+        else:
+
+            raise TypeError(""module must be a subclass of VoluxModule"")",no
+volux__test_remove_missing_module__10,drtexx/volux,tests/test_operator.py::Test_operator::test_remove_missing_module,global object state,False,secondary,volux/operator.py,VoluxOperator.remove_module,The call the flaky test expects to raise for a missing module.,True,True,False,12,,c41339aceeab4295967ea88b2edd05d0d456b2ce,"def remove_module(self, module):
+
+        if module in self.modules.values():
+
+            del self.modules[module.UUID]
+            delattr(self, module._module_attr)
+
+        else:
+
+            raise AttributeError(
+                ""module '{}' not loaded!"".format(module._module_name)
+            )",no
+epsagon-python__test_python_wrapper_python_runner_factory_failed__11,epsagon/epsagon-python,tests/wrappers/test_python_function.py::test_python_wrapper_python_runner_factory_failed,shared mock not reset,False,primary,epsagon/wrappers/python_function.py,python_wrapper,The decorator the test applies.,True,True,True,38,Epsagon's general Python wrapper.,ebc0d52d678c33604c06ce56f7bc2ad694de8357,"def python_wrapper(*args, **kwargs):
+    """"""
+    Epsagon's general Python wrapper.
+
+    Receives optional keyword arg 'name': used to identify this resource in
+        the application (defaults to function name).
+
+    Options for using:
+    -   @python_wrapper(name='my-resource')
+        def my_function(params):
+            ...
+
+    -   @python_wrapper()
+        def my_function(params):
+            ...
+
+    -   @python_wrapper
+        def my_function(params):
+            ...
+
+    NOTE: Should not be used for two functions in the same stack trace, or when
+          running under a traced context (e.g. AWS Lambda, HTTP frameworks, etc)
+    """"""
+    name = kwargs.get('name')
+
+    def _inner_wrapper(func):
+
+        @functools.wraps(func)
+        def _python_wrapper(*args, **kwargs):
+            epsagon.trace.trace_factory.get_or_create_trace().prepare()
+            return wrap_python_function(func, args, kwargs, name=name)
+
+        return _python_wrapper
+
+    if len(args) == 1 and callable(args[0]):
+        return _inner_wrapper(args[0])
+
+    return _inner_wrapper",no
+epsagon-python__test_python_wrapper_python_runner_factory_failed__11,epsagon/epsagon-python,tests/wrappers/test_python_function.py::test_python_wrapper_python_runner_factory_failed,shared mock not reset,False,secondary,epsagon/wrappers/python_function.py,wrap_python_function,Does the actual wrapping and runner handling; executed by the test.,False,True,True,54,Wrap a python function call with a simple python wrapper. Used as default,ebc0d52d678c33604c06ce56f7bc2ad694de8357,"def wrap_python_function(func, args, kwargs, name=None):
+    """"""
+    Wrap a python function call with a simple python wrapper. Used as default
+    when wrapping with other wrappers is impossible.
+    NOTE: this function does not prepare the tracer (clears the previous run)
+    :param func: The function to wrap.
+    :param args: The arguments to the function.
+    :param kwargs: The keyword arguments to the function.
+    :param name: Resource name for the runner
+    :return: The function's result.
+    """"""
+    try:
+        runner = epsagon.runners.python_function.PythonRunner(
+            time.time(),
+            func,
+            args,
+            kwargs,
+            name=name
+        )
+        epsagon.trace.trace_factory.set_runner(runner)
+
+        # Collect metadata in case this is a container.
+        collect_container_metadata(runner.resource['metadata'])
+
+    # pylint: disable=W0703
+    except Exception:
+        # If we failed, just call the user's function. Nothing more to do.
+        return func(*args, **kwargs)
+
+    # settings in case we are in a lambda and context is None
+    constants.COLD_START = False
+
+    result = None
+    try:
+        result = func(*args, **kwargs)
+        return result
+    # pylint: disable=W0703
+    except Exception as exception:
+        runner.set_exception(exception, traceback.format_exc())
+        raise
+    finally:
+        try:
+            runner.add_json_field('python.function.return_value', result)
+        # pylint: disable=W0703
+        except Exception as exception:
+            epsagon.trace.trace_factory.add_exception(
+                exception,
+                traceback.format_exc(),
+            )
+        try:
+            epsagon.trace.trace_factory.send_traces()
+        # pylint: disable=W0703
+        except Exception:
+            pass",no
+skelpy__test_create_package_dir__12,june3474/skelpy,tests/test_package.py::test_create_package_dir,mutated shared fixture,False,primary,skelpy/makers/package.py,PackageMaker._create_package_dir,"The method under test (private, but it is what the project tests directly).",True,True,True,5,create package directory structure,0e64eccdc5211dbec664e7d3f9d07c6020651b63,"def _create_package_dir(self):
+        """"""create package directory structure""""""
+
+        recursive = True if self.format == 'src' else False
+        return self.create_dir(self.packageDir, recursive=recursive)",no
+skelpy__test_write_init__13,june3474/skelpy,tests/test_package.py::test_write_init,mutated shared fixture,False,primary,skelpy/makers/package.py,PackageMaker._write_init,"The method under test (private, but it is what the project tests directly).",True,True,True,10,create __init__.py in the package directory,0a4ec8254618f133eb39e21833ff41b97dc13591,"def _write_init(self):
+        """"""create __init__.py in the package directory""""""
+
+        content = ('# -*- coding: utf-8 -*-'
+                   '\n'
+                   '\n'
+                   ""__version__ = '${version}'""
+                   '\n')
+        intFile = os.path.join(self.packageDir, '__init__.py')
+        return self.write_file(string.Template(content), intFile)",no
+engfmt__test_number_recognition__14,kenkundert/engfmt,test_quantity.py::test_number_recognition,mutated module-level data,False,primary,engfmt.py,Quantity.__new__,"Parses text into a Quantity, the core of number recognition.",False,True,True,46,Physical Quantity,b908ef69aa7941e561019e24f969703f3234753b,"def __new__(cls, value, units='', ignore_sf=None):
+        """"""Physical Quantity
+        A real quantity with units.
+
+        value: may be a float or a string. If a string, it may be specified with
+            SI scale factors and units. For example, the following are all valid:
+                2.5ns, 1.7 MHz, 1e6ohms, 2.8_V, 1e12 F, 42, etc.
+        units: the quantities units.
+        """"""
+        ignore_sf = IgnoreScaleFactors if ignore_sf is None else ignore_sf
+
+        if is_str(value):
+            if ignore_sf:
+                number_converters = sf_free_number_converters
+            else:
+                number_converters = all_number_converters
+            for pattern, get_mant, get_sf, get_units in number_converters:
+                match = pattern.match(value)
+                if match:
+                    mantissa = get_mant(match)
+                    sf = get_sf(match)
+                    sf = sf if sf != '_' else ''
+                    if units:
+                        assert units == get_units(match), 'mismatched units'
+                    else:
+                        units = get_units(match)
+                    number = float(mantissa + MAPPINGS.get(sf, [sf])[0])
+                    break
+            else:
+                try:
+                    number, units = CONSTANTS[value]
+                except KeyError:
+                    raise ValueError('%s: not a valid number.' % value)
+        else:
+            number = value
+
+        self = float.__new__(cls, number)
+        self.units = units
+        try:
+            # if we got a string, keep the pieces so we can reconstruct it
+            # exactly as it was given.
+            self._mantissa = mantissa
+            self._scale_factor = sf
+        except NameError:
+            pass
+        return self",no
+engfmt__test_number_recognition__14,kenkundert/engfmt,test_quantity.py::test_number_recognition,mutated module-level data,False,secondary,engfmt.py,Quantity.to_unitless_str,Called directly by the test.,True,True,True,13,Renders the value as a string in floating point notation.,b908ef69aa7941e561019e24f969703f3234753b,"def to_unitless_str(self):
+        """"""Renders the value as a string in floating point notation.
+
+        The original string is returned with units removed and the scale factor
+        converted to exponential form. This allows you access to the value
+        specified without any loss of precision if the value was specified as a
+        string.
+        """"""
+        try:
+            sf = self._scale_factor
+            return self._mantissa + MAPPINGS.get(sf, [sf])[0]
+        except AttributeError:
+            return num_to_str(self.real)",no
+engfmt__test_text_processing__15,kenkundert/engfmt,test_text_processing.py::test_text_processing,mutated module-level data,False,primary,engfmt.py,all_to_eng_fmt,Called directly by the test.,True,True,True,19,Convert all quantities found in text to engineering format.,b908ef69aa7941e561019e24f969703f3234753b,"def all_to_eng_fmt(text):
+    """"""Convert all quantities found in text to engineering format.
+
+    It is assumed that any units are assumed to be simple, meaning that they
+    contain only alphabetic characters (no numbers or symbols).""""""
+    out = []
+    start = 0
+    for match in embedded_floating_point_notation.finditer(text):
+        end = match.start(0)
+        number = match.group(0)
+        try:
+            number = quant_to_eng(number)
+        except ValueError:  # pragma: no cover
+            # something unexpected happened
+            # but this is not essential, so ignore it
+            pass
+        out.append(text[start:end] + number)
+        start = match.end(0)
+    return ''.join(out) + text[start:]",no
+engfmt__test_text_processing__15,kenkundert/engfmt,test_text_processing.py::test_text_processing,mutated module-level data,False,secondary,engfmt.py,all_from_eng_fmt,Called directly by the test (the inverse conversion).,True,True,True,20,Convert all occurrences of quantities found in text to engineering format,b908ef69aa7941e561019e24f969703f3234753b,"def all_from_eng_fmt(text):
+    """"""Convert all occurrences of quantities found in text to engineering format
+
+    It is assumed that there is no space between the number and the scale factor
+    and any units are assumed to be simple, meaning that they contain only
+    alphabetic characters (no numbers or symbols).""""""
+    out = []
+    start = 0
+    for match in embedded_engineering_notation.finditer(text):
+        end = match.start(0)
+        number = match.group(0)
+        try:
+            number = quant_to_str(number)
+        except ValueError:  # pragma: no cover
+            # something unexpected happened
+            # but this is not essential, so ignore it
+            pass
+        out.append(text[start:end] + number)
+        start = match.end(0)
+    return ''.join(out) + text[start:]",no
+yamicache__test_main__16,mtik00/yamicache,tests/test_noclass.py::test_main,global cache,False,primary,yamicache/yamicache.py,Cache.cached,The decorator the test uses; it fills the module-level cache.,False,True,True,80,A decorator used to memoize the return of a function call.,7a8151e5fa50db93ce6a371546ead117008032dc,"def cached(self, key=None, timeout=None):
+        """"""
+        A decorator used to memoize the return of a function call.
+        """"""
+        if timeout and not isinstance(timeout, int):
+            raise ValueError(""timeout can only be `int`"")
+        elif (key in self) or self._is_key_initialized(key):
+            # `key in self` will return False if the key either doesn't exist,
+            # or it's set to the INIT value.  Therefore, we need to call
+            # `_is_key_initialized()` to check that condition.
+            raise ValueError(""cache key '%s' already exists"" % key)
+        elif key:
+            # Set the default value so we can check for collisions when the
+            # next decorator is called.
+            self[key] = INIT_CACHE_VALUE
+
+        def real_decorator(function, timeout=timeout):
+            function.__cached_timeout__ = timeout or self._default_timeout
+
+            @wraps(function)
+            def wrapper(*args, **kwargs):
+                # Check the timeout here, since this is the call and not the
+                # instantiation.
+
+                if not self._cache:
+                    return function(*args, **kwargs)
+
+                cache_key = self._calculate_key(function, key, *args, **kwargs)
+
+                # Let `override_timeout` do its thing
+                if self._override_timeout is not None:
+                    timeout = self._override_timeout
+                else:
+                    timeout = function.__cached_timeout__
+
+                try:
+                    if cache_key in self and (self[cache_key] is not INIT_CACHE_VALUE):
+                        result = self[cache_key]
+                        if (not result.timeout) or (
+                            result.timeout
+                            and (time.time() <= self._from_timestamp(result.timeout))
+                        ):
+                            self._debug_print(""cache hit : %s"" % cache_key)
+                            self._update_counter(cache_key)
+                            return result.value
+                        elif result.timeout and (
+                            time.time() > self._from_timestamp(result.timeout)
+                        ):
+                            self._debug_print(""cache timeout: %s"" % cache_key)
+                            result = CachedItem(
+                                value=function(*args, **kwargs),
+                                timeout=self._to_timestamp(time.time() + timeout)
+                                if timeout
+                                else 0,
+                                time_added=self._to_timestamp(),
+                            )
+                            self[cache_key] = result
+                            return self[cache_key].value
+                except KeyError:  # pragma: nocover
+                    # Workaround for threading issues, as opposed to a potential
+                    # lock block.  A thread may have deleted this key, and
+                    # that's fine.  We simply need to cache it again.
+                    # We won't always hit this, so we disable code coverage.
+                    self._debug_print(""KeyError %s"" % cache_key)
+
+                self._debug_print(""caching %s"" % cache_key)
+
+                result = CachedItem(
+                    value=function(*args, **kwargs),
+                    timeout=self._to_timestamp(time.time() + timeout)
+                    if timeout
+                    else None,
+                    time_added=self._to_timestamp(),
+                )
+                self[cache_key] = result
+                return result.value
+
+            return wrapper
+
+        return real_decorator",no
+yamicache__test_serialization__17,mtik00/yamicache,tests/test_serialization.py::test_serialization,global cache,False,primary,yamicache/yamicache.py,Cache.serialize,Called directly by the test.,True,True,True,8,Serialize the cache to a filename.  This process uses ``pickle``; Do,be6400a5742f3f01c5ada01b3ca74c72ce0108e2,"def serialize(self, filename):
+        """"""
+        Serialize the cache to a filename.  This process uses ``pickle``; Do
+        not use this function if you are caching something that is not
+        picklable!
+        """"""
+        with open(filename, ""wb"") as fh:
+            pickle.dump(self._data_store, fh, -1)",no
+yamicache__test_serialization__17,mtik00/yamicache,tests/test_serialization.py::test_serialization,global cache,False,secondary,yamicache/yamicache.py,Cache.deserialize,Called directly by the test; restores entries into the shared cache.,True,True,True,6,Read the serialized cache data from a file.,be6400a5742f3f01c5ada01b3ca74c72ce0108e2,"def deserialize(self, filename):
+        """"""
+        Read the serialized cache data from a file.
+        """"""
+        with open(filename, ""rb"") as fh:
+            self._data_store = pickle.load(fh)",no
+dzonegit__test_get_head__18,oskar456/dzonegit,test_dzonegit.py::test_get_head,leftover external state (git repo),False,primary,dzonegit.py,get_head,The only project function the test calls.,True,True,False,11,,a96597decb670a96e0a251200c5ad85a3150173e,"def get_head(empty=False):
+    if not empty:
+        r = subprocess.run(
+            [""git"", ""rev-parse"", ""--verify"", ""HEAD""],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        if r.returncode == 0:
+            return r.stdout.decode(""ascii"").strip()
+    # Initial commit: diff against an empty tree object
+    return ""4b825dc642cb6eb9a060e54bf8d69288fbee4904""",no
+zenmake__testUsedWafTaskKeys__19,pustotnik/zenmake,tests/test_waf_assist.py::testUsedWafTaskKeys,mutated module-level data,False,primary,src/zenmake/zm/waf/assist.py,registerUsedWafTaskKeys,Adds to the module-level set that causes the flakiness (very short function).,True,True,True,3,Register used Waf task keys ,44f1131c1ab677d8c3c930150c63a7dde4ef7de0,"def registerUsedWafTaskKeys(keys):
+    ''' Register used Waf task keys '''
+    _usedWafTaskKeys.update(keys)",no
+zenmake__testUsedWafTaskKeys__19,pustotnik/zenmake,tests/test_waf_assist.py::testUsedWafTaskKeys,mutated module-level data,False,secondary,src/zenmake/zm/waf/assist.py,getUsedWafTaskKeys,Reads the same set (very short function).,True,True,True,3,Get used Waf task keys ,44f1131c1ab677d8c3c930150c63a7dde4ef7de0,"def getUsedWafTaskKeys():
+    ''' Get used Waf task keys '''
+    return _usedWafTaskKeys",no
+pyradigm__test_sanity_checks__22,raamana/pyradigm,pyradigm/tests/test_BaseDataset_common_behaviours.py::test_sanity_checks,mutated module-level data,False,primary,pyradigm/base.py,BaseDataset.add_samplet,Adds samplets to the shared dataset (the state left behind).,True,True,True,77,"Adds a new samplet to the dataset with its features, label and class ID.",fbbf2ff3aa589bfbd56148dcd17821803d2c316e,"def add_samplet(self,
+                    samplet_id,
+                    features,
+                    target,
+                    overwrite=False,
+                    feature_names=None,
+                    attr_names=None,
+                    attr_values=None):
+        """"""Adds a new samplet to the dataset with its features, label and class ID.
+
+        This is the preferred way to construct the dataset.
+
+        Parameters
+        ----------
+
+        samplet_id : str
+            An identifier uniquely identifies this samplet.
+        features : list, ndarray
+            The features for this samplet
+        target : int, str
+            The label for this samplet
+        overwrite : bool
+            If True, allows the overwite of features for an existing subject ID.
+            Default : False.
+        feature_names : list
+            The names for each feature. Assumed to be in the same order as `features`
+
+        attr_names : str or list of str
+            Name of the attribute to be added for this samplet
+
+        attr_values : generic or list of generic
+            Value of the attribute. Any data type allowed as long as they are
+            compatible across all the samplets in this dataset.
+
+        Raises
+        ------
+        ValueError
+            If `samplet_id` is already in the Dataset (and overwrite=False), or
+            If dimensionality of the current samplet does not match the current, or
+            If `feature_names` do not match existing names
+        TypeError
+            If samplet to be added is of different data type compared to existing
+            samplets.
+
+        """"""
+
+        samplet_id = self._check_id(samplet_id)
+
+        if samplet_id in self._data and not overwrite:
+            raise ValueError('{} already exists in this dataset!'.format(samplet_id))
+
+        features = self._check_features(features)
+        target = self._check_target(target)
+        nfeats = features.size if isinstance(features, np.ndarray) \
+            else len(features)
+        feature_names = self._check_feature_names(feature_names, nfeats)
+        # TODO: attr should also be checked before _data is modified?
+
+        self._data[samplet_id] = features
+        self._targets[samplet_id] = target
+        self._num_features = nfeats
+        self._targets[samplet_id] = target
+        # even if given featnames=None, will be 0...nfeats for first samplet
+        if feature_names is not None and self._feature_names is None:
+            self._feature_names = feature_names
+
+        if attr_names is not None:
+            if is_iterable_but_not_str(attr_names):
+                if len(attr_names) != len(attr_values) or \
+                        (not is_iterable_but_not_str(attr_values)):
+                    raise ValueError('When you supply a list for attr_names, '
+                                     'attr_values also must be a list of same '
+                                     'length')
+                for name, value in zip(attr_names, attr_values):
+                    self.add_attr(name, samplet_id, value)
+            else:
+                self.add_attr(attr_names, samplet_id, attr_values)",no
+pyradigm__test_sanity_checks__22,raamana/pyradigm,pyradigm/tests/test_BaseDataset_common_behaviours.py::test_sanity_checks,mutated module-level data,False,secondary,pyradigm/base.py,BaseDataset.save,Runs the sanity checks the test is about (raises ConstantValuesException).,True,True,True,65,Method to save the dataset to disk.,fbbf2ff3aa589bfbd56148dcd17821803d2c316e,"def save(self, file_path,
+             allow_constant_features=False,
+             allow_constant_features_across_samplets=False):
+        """"""
+        Method to save the dataset to disk.
+
+        Parameters
+        ----------
+        file_path : str
+            File path to save the current dataset to
+
+        allow_constant_features : bool
+            Flag indicating whether to allow all the values for features for a
+            samplet to be identical (e.g. all zeros). This flag (when False)
+            intends to catch unusual, and likely incorrect, situations when all
+            features for a  given samplet are all zeros or are all some other
+            constant value. In normal, natural, and real-world scenarios,
+            different features will have different values. So when they are 0s or
+            some other constant value, it is indicative of a bug somewhere. When
+            constant values is intended, pass True for this flag.
+
+        allow_constant_features_across_samplets : bool
+            While the previous flag allow_constant_features looks at one samplet
+            at a time (across features; along rows in feature matrix X: N x p),
+            this flag checks for constant values across all samplets for a given
+            feature (along the columns). When similar values are expected across
+            all samplets, pass True to this flag.
+
+        Raises
+        ------
+        IOError
+            If saving to disk is not successful.
+
+        """"""
+
+        # TODO need a file format that is flexible and efficient to allow the following:
+        #   1) being able to read just meta info without having to load the ENTIRE dataset
+        #       i.e. use case: compatibility check with #subjects, ids and their classes
+        #   2) random access layout: being able to read features for a single subject!
+
+
+        # sanity check #1 : per samplet
+        if not allow_constant_features:
+            if self._num_features > 1:
+                self._check_for_constant_features_in_samplets(self._data)
+
+        # sanity check # 2 : per feature across samplets
+        if not allow_constant_features_across_samplets:
+            if self.num_samplets > 1:
+                data_matrix, targets, id_list = self.data_and_targets()
+                self._check_for_constant_features_across_samplets(data_matrix)
+
+        try:
+            file_path = os.path.abspath(file_path)
+            with open(file_path, 'wb') as df:
+                pickle.dump((self._data, self._targets,
+                             self._dtype, self._target_type, self._description,
+                             self._num_features, self._feature_names,
+                             self._attr, self._attr_dtype, self._dataset_attr),
+                            df)
+            return
+        except IOError as ioe:
+            raise IOError('Unable to save the dataset to file: {}', format(ioe))
+        except:
+            raise",no
+pingouin__test_logistic_regression__45,raphaelvallat/pingouin,pingouin/tests/test_regression.py::TestRegression::test_logistic_regression,mutated module-level data (polluted by other tests),False,primary,pingouin/regression.py,logistic_regression,Called directly by the test.,True,True,True,348,(Multiple) Binary logistic regression.,c66b6853cfcbe1d6d9702c87c09050594b4cacb4,"def logistic_regression(
+    X, y, coef_only=False, alpha=0.05, as_dataframe=True, remove_na=False, **kwargs
+):
+    """"""(Multiple) Binary logistic regression.
+
+    Parameters
+    ----------
+    X : array_like
+        Predictor(s), of shape *(n_samples, n_features)* or *(n_samples)*.
+    y : array_like
+        Dependent variable, of shape *(n_samples)*.
+        ``y`` must be binary, i.e. only contains 0 or 1. Multinomial logistic
+        regression is not supported.
+    coef_only : bool
+        If True, return only the regression coefficients.
+    alpha : float
+        Alpha value used for the confidence intervals.
+        :math:`\\text{CI} = [\\alpha / 2 ; 1 - \\alpha / 2]`
+    as_dataframe : bool
+        If True, returns a pandas DataFrame. If False, returns a dictionnary.
+    remove_na : bool
+        If True, apply a listwise deletion of missing values (i.e. the entire
+        row is removed). Default is False, which will raise an error if missing
+        values are present in either the predictor(s) or dependent
+        variable.
+    **kwargs : optional
+        Optional arguments passed to
+        :py:class:`sklearn.linear_model.LogisticRegression` (see Notes).
+
+    Returns
+    -------
+    stats : :py:class:`pandas.DataFrame` or dict
+        Logistic regression summary:
+
+        * ``'names'``: name of variable(s) in the model (e.g. x1, x2...)
+        * ``'coef'``: regression coefficients (log-odds)
+        * ``'se'``: standard error
+        * ``'z'``: z-scores
+        * ``'pval'``: two-tailed p-values
+        * ``'CI[2.5%]'``: lower confidence interval
+        * ``'CI[97.5%]'``: upper confidence interval
+
+    See also
+    --------
+    linear_regression
+
+    Notes
+    -----
+    .. caution:: This function is a wrapper around the
+        :py:class:`sklearn.linear_model.LogisticRegression` class. However,
+        Pingouin internally disables the L2 regularization and changes the
+        default solver to 'newton-cg' to obtain results that are similar to R and
+        statsmodels.
+
+    Logistic regression assumes that the log-odds (the logarithm of the
+    odds) for the value labeled ""1"" in the response variable is a linear
+    combination of the predictor variables. The log-odds are given by the
+    `logit <https://en.wikipedia.org/wiki/Logit>`_ function,
+    which map a probability :math:`p` of the response variable being ""1""
+    from :math:`[0, 1)` to :math:`(-\\infty, +\\infty)`.
+
+    .. math:: \\text{logit}(p) = \\ln \\frac{p}{1 - p} = \\beta_0 + \\beta X
+
+    The odds of the response variable being ""1"" can be obtained by
+    exponentiating the log-odds:
+
+    .. math:: \\frac{p}{1 - p} = e^{\\beta_0 + \\beta X}
+
+    and the probability of the response variable being ""1"" is given by the
+    `logistic function <https://en.wikipedia.org/wiki/Logistic_function>`_:
+
+    .. math:: p = \\frac{1}{1 + e^{-(\\beta_0 + \\beta X})}
+
+    The first coefficient is always the constant term (intercept) of
+    the model. Pingouin will automatically add the intercept
+    to your predictor(s) matrix, therefore, :math:`X` should not include a
+    constant term. Pingouin will remove any constant term (e.g column with only
+    one unique value), or duplicate columns from :math:`X`.
+
+    The calculation of the p-values and confidence interval is adapted from a
+    `code by Rob Speare
+    <https://gist.github.com/rspeare/77061e6e317896be29c6de9a85db301d>`_.
+    Results have been compared against statsmodels, R, and JASP.
+
+    Examples
+    --------
+    1. Simple binary logistic regression.
+
+    In this first example, we'll use the
+    `penguins dataset <https://github.com/allisonhorst/palmerpenguins>`_
+    to see how well we can predict the sex of penguins based on their
+    bodies mass.
+
+    >>> import numpy as np
+    >>> import pandas as pd
+    >>> import pingouin as pg
+    >>> df = pg.read_dataset('penguins')
+    >>> # Let's first convert the target variable from string to boolean:
+    >>> df['male'] = (df['sex'] == 'male').astype(int)  # male: 1, female: 0
+    >>> # Since there are missing values in our outcome variable, we need to
+    >>> # set `remove_na=True` otherwise regression will fail.
+    >>> lom = pg.logistic_regression(df['body_mass_g'], df['male'],
+    ...                              remove_na=True)
+    >>> lom.round(2)
+             names  coef    se     z  pval  CI[2.5%]  CI[97.5%]
+    0    Intercept -5.16  0.71 -7.24   0.0     -6.56      -3.77
+    1  body_mass_g  0.00  0.00  7.24   0.0      0.00       0.00
+
+    Body mass is a significant predictor of sex (p<0.001). Here, it
+    could be useful to rescale our predictor variable from *g* to *kg*
+    (e.g divide by 1000) in order to get more intuitive coefficients and
+    confidence intervals:
+
+    >>> df['body_mass_kg'] = df['body_mass_g'] / 1000
+    >>> lom = pg.logistic_regression(df['body_mass_kg'], df['male'],
+    ...                              remove_na=True)
+    >>> lom.round(2)
+              names  coef    se     z  pval  CI[2.5%]  CI[97.5%]
+    0     Intercept -5.16  0.71 -7.24   0.0     -6.56      -3.77
+    1  body_mass_kg  1.23  0.17  7.24   0.0      0.89       1.56
+
+    2. Multiple binary logistic regression
+
+    We'll now add the species as a categorical predictor in our model. To do
+    so, we first need to dummy-code our categorical variable, dropping the
+    first level of our categorical variable (species = Adelie) which will be
+    used as the reference level:
+
+    >>> df = pd.get_dummies(df, columns=['species'], drop_first=True)
+    >>> X = df[['body_mass_kg', 'species_Chinstrap', 'species_Gentoo']]
+    >>> y = df['male']
+    >>> lom = pg.logistic_regression(X, y, remove_na=True)
+    >>> lom.round(2)
+                   names   coef    se     z  pval  CI[2.5%]  CI[97.5%]
+    0          Intercept -26.24  2.84 -9.24  0.00    -31.81     -20.67
+    1       body_mass_kg   7.10  0.77  9.23  0.00      5.59       8.61
+    2  species_Chinstrap  -0.13  0.42 -0.31  0.75     -0.96       0.69
+    3     species_Gentoo  -9.72  1.12 -8.65  0.00    -11.92      -7.52
+
+    3. Using NumPy aray and returning only the coefficients
+
+    >>> pg.logistic_regression(X.to_numpy(), y.to_numpy(), coef_only=True,
+    ...                        remove_na=True)
+    array([-26.23906892,   7.09826571,  -0.13180626,  -9.71718529])
+
+    4. Passing custom parameters to sklearn
+
+    >>> lom = pg.logistic_regression(X, y, solver='sag', max_iter=10000,
+    ...                           random_state=42, remove_na=True)
+    >>> print(lom['coef'].to_numpy())
+    [-25.98248153   7.02881472  -0.13119779  -9.62247569]
+
+    **How to interpret the log-odds coefficients?**
+
+    We'll use the `Wikipedia example
+    <https://en.wikipedia.org/wiki/Logistic_regression#Probability_of_passing_an_exam_versus_hours_of_study>`_
+    of the probability of passing an exam
+    versus the hours of study:
+
+    *A group of 20 students spends between 0 and 6 hours studying for an
+    exam. How does the number of hours spent studying affect the
+    probability of the student passing the exam?*
+
+    >>> # First, let's create the dataframe
+    >>> Hours = [0.50, 0.75, 1.00, 1.25, 1.50, 1.75, 1.75, 2.00, 2.25, 2.50,
+    ...          2.75, 3.00, 3.25, 3.50, 4.00, 4.25, 4.50, 4.75, 5.00, 5.50]
+    >>> Pass = [0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1]
+    >>> df = pd.DataFrame({'HoursStudy': Hours, 'PassExam': Pass})
+    >>> # And then run the logistic regression
+    >>> lr = pg.logistic_regression(df['HoursStudy'], df['PassExam']).round(3)
+    >>> lr
+            names   coef     se      z   pval  CI[2.5%]  CI[97.5%]
+    0   Intercept -4.078  1.761 -2.316  0.021    -7.529     -0.626
+    1  HoursStudy  1.505  0.629  2.393  0.017     0.272      2.737
+
+    The ``Intercept`` coefficient (-4.078) is the log-odds of ``PassExam=1``
+    when ``HoursStudy=0``. The odds ratio can be obtained by exponentiating
+    the log-odds:
+
+    >>> np.exp(-4.078)
+    0.016941314421496552
+
+    i.e. :math:`0.017:1`. Conversely the odds of failing the exam are
+    :math:`(1/0.017) \\approx 59:1`.
+
+    The probability can then be obtained with the following equation
+
+    .. math:: p = \\frac{1}{1 + e^{-(-4.078 + 0 * 1.505)}}
+
+    >>> 1 / (1 + np.exp(-(-4.078)))
+    0.016659087580814722
+
+    The ``HoursStudy`` coefficient (1.505) means that for each additional hour
+    of study, the log-odds of passing the exam increase by 1.505, and the odds
+    are multipled by :math:`e^{1.505} \\approx 4.50`.
+
+    For example, a student who studies 2 hours has a probability of passing
+    the exam of 25%:
+
+    >>> 1 / (1 + np.exp(-(-4.078 + 2 * 1.505)))
+    0.2557836148964987
+
+    The table below shows the probability of passing the exam for several
+    values of ``HoursStudy``:
+
+    +----------------+----------+----------------+------------------+
+    | Hours of Study | Log-odds | Odds           | Probability      |
+    +================+==========+================+==================+
+    | 0              | −4.08    | 0.017 ≈ 1:59   | 0.017            |
+    +----------------+----------+----------------+------------------+
+    | 1              | −2.57    | 0.076 ≈ 1:13   | 0.07             |
+    +----------------+----------+----------------+------------------+
+    | 2              | −1.07    | 0.34 ≈ 1:3     | 0.26             |
+    +----------------+----------+----------------+------------------+
+    | 3              | 0.44     | 1.55           | 0.61             |
+    +----------------+----------+----------------+------------------+
+    | 4              | 1.94     | 6.96           | 0.87             |
+    +----------------+----------+----------------+------------------+
+    | 5              | 3.45     | 31.4           | 0.97             |
+    +----------------+----------+----------------+------------------+
+    | 6              | 4.96     | 141.4          | 0.99             |
+    +----------------+----------+----------------+------------------+
+    """"""
+    # Check that sklearn is installed
+    from pingouin.utils import _is_sklearn_installed
+
+    _is_sklearn_installed(raise_error=True)
+    from sklearn.linear_model import LogisticRegression
+
+    # Extract names if X is a Dataframe or Series
+    if isinstance(X, pd.DataFrame):
+        names = X.keys().tolist()
+    elif isinstance(X, pd.Series):
+        names = [X.name]
+    else:
+        names = []
+
+    # Convert to numpy array
+    X = np.asarray(X)
+    y = np.asarray(y)
+    assert y.ndim == 1, ""y must be one-dimensional.""
+    assert 0 < alpha < 1, ""alpha must be between 0 and 1.""
+
+    # Add axis if only one-dimensional array
+    if X.ndim == 1:
+        X = X[..., np.newaxis]
+
+    # Check for NaN /  Inf
+    if remove_na:
+        X, y = rm_na(X, y[..., np.newaxis], paired=True, axis=""rows"")
+        y = np.squeeze(y)
+    y_gd = np.isfinite(y).all()
+    X_gd = np.isfinite(X).all()
+    assert y_gd, (
+        ""Target (y) contains NaN or Inf. Please remove them "" ""manually or use remove_na=True.""
+    )
+    assert X_gd, (
+        ""Predictors (X) contain NaN or Inf. Please remove them "" ""manually or use remove_na=True.""
+    )
+
+    # Check that X and y have same length
+    assert y.shape[0] == X.shape[0], ""X and y must have same number of samples""
+
+    # Check that y is binary
+    if np.unique(y).size != 2:
+        raise ValueError(""Dependent variable must be binary."")
+
+    if not names:
+        names = [""x"" + str(i + 1) for i in range(X.shape[1])]
+
+    # We also want to make sure that there is no column
+    # with only one unique value, otherwise the regression fails
+    # This is equivalent, but much faster, to pd.DataFrame(X).nunique()
+    idx_unique = np.where(np.all(X == X[0, :], axis=0))[0]
+    if len(idx_unique):
+        X = np.delete(X, idx_unique, 1)
+        names = np.delete(names, idx_unique).tolist()
+
+    # Finally, we want to remove duplicate columns
+    if X.shape[1] > 1:
+        idx_duplicate = []
+        for pair in itertools.combinations(range(X.shape[1]), 2):
+            if np.array_equal(X[:, pair[0]], X[:, pair[1]]):
+                idx_duplicate.append(pair[1])
+        if len(idx_duplicate):
+            X = np.delete(X, idx_duplicate, 1)
+            names = np.delete(names, idx_duplicate).tolist()
+
+    # Initialize and fit
+    if ""solver"" not in kwargs:
+        # https://stats.stackexchange.com/a/204324/253579
+        # Updated in Pingouin > 0.3.6 to be consistent with R
+        kwargs[""solver""] = ""newton-cg""
+    if ""penalty"" not in kwargs:
+        kwargs[""penalty""] = ""none""
+    lom = LogisticRegression(**kwargs)
+    lom.fit(X, y)
+
+    if lom.get_params()[""fit_intercept""]:
+        names.insert(0, ""Intercept"")
+        X_design = np.column_stack((np.ones(X.shape[0]), X))
+        coef = np.append(lom.intercept_, lom.coef_)
+    else:
+        coef = lom.coef_
+        X_design = X
+
+    if coef_only:
+        return coef
+
+    # Fisher Information Matrix
+    n, p = X_design.shape
+    denom = 2 * (1 + np.cosh(lom.decision_function(X)))
+    denom = np.tile(denom, (p, 1)).T
+    fim = (X_design / denom).T @ X_design
+    crao = np.linalg.pinv(fim)
+
+    # Standard error and Z-scores
+    se = np.sqrt(np.diag(crao))
+    z_scores = coef / se
+
+    # Two-tailed p-values
+    pval = 2 * norm.sf(np.fabs(z_scores))
+
+    # Wald Confidence intervals
+    # In R: this is equivalent to confint.default(model)
+    # Note that confint(model) will however return the profile CI
+    crit = norm.ppf(1 - alpha / 2)
+    ll = coef - crit * se
+    ul = coef + crit * se
+
+    # Rename CI
+    ll_name = ""CI[%.1f%%]"" % (100 * alpha / 2)
+    ul_name = ""CI[%.1f%%]"" % (100 * (1 - alpha / 2))
+
+    # Create dict
+    stats = {
+        ""names"": names,
+        ""coef"": coef,
+        ""se"": se,
+        ""z"": z_scores,
+        ""pval"": pval,
+        ll_name: ll,
+        ul_name: ul,
+    }
+    if as_dataframe:
+        return _postprocess_dataframe(pd.DataFrame(stats))
+    else:
+        return stats",no
+PyGraph__test_delete_vertex__35,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_delete_vertex,shared class-level state,False,primary,py_graph_t/Graph.py,Graph.delete_vertex,Called directly by the test.,True,True,True,22,Método que remove um vertice do grafo e consequentemente todas,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def delete_vertex(self, value):
+        """"""
+        Método que remove um vertice do grafo e consequentemente todas
+        as arestas
+        conectadas ao vertice.
+
+        Parâmetros:
+        ----------
+        value:
+            - Identificador do vértice a ser removido
+        """"""
+        if self.vertex_exists(value):
+            vertex_removed = self.vertices[value]
+            for i in range(len(self.edges)-1, -1, -1):
+                edge = self.edges[i]
+                if self.is_terminal(edge, value):
+                    self.edges.pop(i)
+
+            self.vertices.__delitem__(value)
+            return vertex_removed
+        else:
+            raise VertexNotExistsException()",no
+PyGraph__test_duplicated_edge__36,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_duplicated_edge,shared class-level state,False,primary,py_graph_t/SimpleGraph.py,SimpleGraph.add_edge,"Raises EdgeDuplicatedException, which the test checks.",True,True,True,29,Método que adiciona uma aresta ao grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def add_edge(self, value_a, value_b, name=None):
+        """"""
+        Método que adiciona uma aresta ao grafo.
+
+        Parâmetros:
+        ----------
+        value_a:
+            - Identificador do vértice cabeça da aresta.
+        value_b:
+            - Identificador do vértice cauda da aresta.
+        name: String
+            - Nome da aresta do grafo.
+        """"""
+
+        if value_a == value_b:
+            raise LoopDetectedException()
+
+        vertex_a = self.vertices.get(value_a)
+        vertex_b = self.vertices.get(value_b)
+        new_edge = SimpleEdge(name=name, vertex_a=vertex_a, vertex_b=vertex_b)
+
+        if vertex_a is None or vertex_b is None:
+            raise VertexNotExistsException()
+
+        if new_edge in self.edges:
+            raise EdgeDuplicatedException()
+
+        self.edges.append(new_edge)
+        return self.show_edge(value_a, value_b)",no
+PyGraph__test_false_cycle_graph__37,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_false_cycle_graph,shared class-level state,False,primary,py_graph_t/Graph.py,Graph.has_cycle,The property the test checks.,True,False,True,21,Método que verifica se o grafo possui um ciclo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def has_cycle(self):
+        """"""
+        Método que verifica se o grafo possui um ciclo.
+        Loops também são detectados.
+
+        Retorno:
+        ----------
+        True: se gráfo possuir ciclo ou loop.
+
+        False: caso nao possua.
+        """"""
+        visited = dict()
+
+        for i in self.vertices:
+            visited[i] = False
+
+        for i in self.vertices:
+            if visited[i] is False:
+                if(self.cycle(i, visited, -1)) is True:
+                    return True
+        return False",no
+PyGraph__test_false_regular_graph__38,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_false_regular_graph,shared class-level state,False,primary,py_graph_t/Graph.py,Graph.check_regular_graph,The property the test checks.,True,False,True,20,Método que verifica a regularidade de um grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def check_regular_graph(self):
+        """"""
+        Método que verifica a regularidade de um grafo.
+
+        Retorno:
+        ----------
+        True: Se o grafo for regular.
+
+        False: Se o grafo não for regular.
+        """"""
+        valency = []
+
+        for i in self.vertices:
+            v = 0
+            aux = SimpleVertex(i)
+            for j in self.edges:
+                if aux == j.vertex_a or aux == j.vertex_b:
+                    v += 1
+            valency.append(v)
+        return len(set(valency)) <= 1",yes
+PyGraph__test_get_all_vertex__39,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_get_all_vertex,shared class-level state,True,primary,py_graph_t/Graph.py,Graph.get_all_vertex,Called directly by the test.,True,True,True,10,Método que retorna uma lista com os vértices do grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def get_all_vertex(self):
+        """"""
+        Método que retorna uma lista com os vértices do grafo.
+
+        Retorno:
+        ----------
+        vertices: List
+            - Lista com todos os vértices do grafo.
+        """"""
+        return self.vertices",no
+PyGraph__test_is_terminal__40,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_is_terminal,shared class-level state,True,primary,py_graph_t/Graph.py,Graph.is_terminal,The property the test checks.,True,False,True,19,Método que verifica se um dado vértice é terminal de uma,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def is_terminal(self, edge, value):
+        """"""
+        Método que verifica se um dado vértice é terminal de uma
+        dada aresta.
+
+        Parâmetros:
+        ----------
+        edge: SimpleEdge
+            - Aresta a ser verificada.
+        value:
+            - Identificador do vertice.
+
+        Retorno:
+        ----------
+        resultado: bool
+            - Valor booleano indicando se o vértice é um dos terminais
+            da aresta.
+        """"""
+        return edge.vertex_a.value == value or edge.vertex_b.value == value",no
+PyGraph__test_num_edges__41,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_num_edges,shared class-level state,True,primary,py_graph_t/Graph.py,Graph.num_edges,Called directly by the test.,True,True,True,10,Método que retorna o número de arestas no grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def num_edges(self):
+        """"""
+        Método que retorna o número de arestas no grafo.
+
+        Retorno:
+        ----------
+        Quantidade: Int
+            - Quantidade de número de arestas.
+        """"""
+        return len(self.edges)",no
+PyGraph__test_num_vertex__42,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_num_vertex,shared class-level state,False,primary,py_graph_t/Graph.py,Graph.num_vertex,Called directly by the test.,True,True,True,10,Método que retorna o número de vértices no grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def num_vertex(self):
+        """"""
+        Método que retorna o número de vértices no grafo.
+
+        Retorno:
+        ----------
+        Quantidade: Int
+            - Quantidade de número de vértices.
+        """"""
+        return len(self.vertices)",no
+PyGraph__test_true_regular_graph__43,richecr/PyGraph,__tests__/test_simple_graph.py::TestSimpleGraph::test_true_regular_graph,shared class-level state,True,primary,py_graph_t/Graph.py,Graph.check_regular_graph,The property the test checks. Same target as the false_regular_graph pair.,True,False,True,20,Método que verifica a regularidade de um grafo.,e81c3a0f543f5bfcda1a603c6dcecde13d582c57,"def check_regular_graph(self):
+        """"""
+        Método que verifica a regularidade de um grafo.
+
+        Retorno:
+        ----------
+        True: Se o grafo for regular.
+
+        False: Se o grafo não for regular.
+        """"""
+        valency = []
+
+        for i in self.vertices:
+            v = 0
+            aux = SimpleVertex(i)
+            for j in self.edges:
+                if aux == j.vertex_a or aux == j.vertex_b:
+                    v += 1
+            valency.append(v)
+        return len(set(valency)) <= 1",yes
+fparser__test_log_cache__25,stfc/fparser,src/fparser/one/tests/test_parsefortran.py::test_log_cache,global cache,False,primary,src/fparser/one/parsefortran.py,FortranParser.__init__,Where the class-level parser cache is used (no docstring).,True,True,False,14,,28cec9448870d9a4222f6b325e42e2fa61aef8f9,"def __init__(self, reader, ignore_comments=True):
+        self.reader = reader
+        logging.getLogger(__name__).setLevel(logging.DEBUG)
+        if reader.id in self.cache:
+            parser = self.cache[reader.id]
+            self.block = parser.block
+            self.is_analyzed = parser.is_analyzed
+            logging.getLogger(__name__).info('using cached %s', (reader.id))
+        else:
+            self.cache[reader.id] = self
+            self.block = None
+            self.is_analyzed = False
+        self.ignore_comments = ignore_comments
+        return",no
+fparser__test_log_empty__26,stfc/fparser,src/fparser/one/tests/test_parsefortran.py::test_log_empty,global cache,False,primary,src/fparser/one/parsefortran.py,FortranParser.analyze,Called directly by the test.,True,True,True,16,Attempts to analyse the parsed Fortran. It is not clear what for.,bf3cba3f31a72671d4d4a93b6ef4f9832006219f,"def analyze(self):
+        '''
+        Attempts to analyse the parsed Fortran. It is not clear what for.
+        '''
+        if self.is_analyzed:
+            return
+        if self.block is None:
+            logging.getLogger(__name__).info('Nothing to analyze.')
+            return
+
+        try:
+            self.block.analyze()
+        except AnalyzeError:
+            pass
+        self.is_analyzed = True
+        return",no
+fparser__test_log_failure__27,stfc/fparser,src/fparser/one/tests/test_parsefortran.py::test_log_failure,global cache,False,primary,src/fparser/one/parsefortran.py,FortranParser.parse,Called directly by the test.,True,True,True,22,Parses the program specified in the reader object.,bf3cba3f31a72671d4d4a93b6ef4f9832006219f,"def parse(self):
+        '''Parses the program specified in the reader object.'''
+        if self.block is not None:
+            return
+        try:
+            self.block = BeginSource(self)
+        except KeyboardInterrupt:
+            raise
+        except Exception as error:
+            reader = self.reader
+            logger = logging.getLogger(__name__)
+            while reader is not None:
+                message = \
+                    reader.format_message('FATAL ERROR',
+                                          'while processing line',
+                                          reader.linecount, reader.linecount)
+                logger.critical(message)
+                reader = reader.reader
+            logger.debug('An error occurred during parsing.', exc_info=error)
+            logger.critical('STOPPED PARSING')
+            raise error
+        return",no
+pythondi__test_configure__28,teamhide/pythondi,tests/test_configure.py::test_configure,global registry / singleton state,False,primary,pythondi/__init__.py,configure,Sets the global Container (the state left behind).,True,True,True,7,Configure provider to container,bfb538540f3119d79e68e07572bc6e2f9573d3bc,"def configure(provider: Provider) -> Optional[NoReturn]:
+    """"""Configure provider to container""""""
+    with _LOCK:
+        if Container.get():
+            raise InjectException(msg=""Already injected"")
+
+        Container.set(provider=provider)",no
+pythondi__test_configure__28,teamhide/pythondi,tests/test_configure.py::test_configure,global registry / singleton state,False,secondary,pythondi/__init__.py,Provider.bind,Called directly by the test.,True,True,True,9,Bind class to another class,bfb538540f3119d79e68e07572bc6e2f9573d3bc,"def bind(self, cls=None, new_cls=None, classes: dict = None,) -> Optional[NoReturn]:
+        """"""Bind class to another class""""""
+        if cls and new_cls:
+            self._bindings[cls] = new_cls
+        elif classes:
+            for k, v in classes.items():
+                self._bindings[k] = v
+        else:
+            raise InjectException(msg=""Binding exception"")",no
+thundra-lambda-agent-python__test_log_plugin_with_initialization__29,thundra-io/thundra-lambda-agent-python,tests/plugins/log/test_log_plugin.py::test_log_plugin_with_initialization,global logger handler,False,primary,thundra/plugins/log/thundra_log_handler.py,ThundraLogHandler.emit,The log handler the test attaches; it records the captured logs.,False,True,False,14,,faedce9d7beca13f20cfae0b543ddd4c228c1f33,"def emit(self, record):
+        formatted_message = self.format(record)
+        execution_context = ExecutionContextManager.get()
+        if execution_context and execution_context.capture_log:
+            log = {
+                'id': str(uuid.uuid4()),
+                'spanId': execution_context.span_id if execution_context is not None else '',
+                'logMessage': formatted_message,
+                'logContextName': record.name,
+                'logTimestamp': int(record.created * 1000),
+                'logLevel': record.levelname,
+                'logLevelCode': int(record.levelno / 10)
+            }
+            execution_context.logs.append(log)",no
+coo__test_schedule_time_zone_media__30,wilfredinni/coo,tests/test_coo.py::test_schedule_time_zone_media,global async event loop,False,primary,coo/coo.py,Coo.schedule,Called directly by the test; runs and closes the event loop.,True,True,True,50,Post multiple Twitter Updates from a list of tuples.,da9e75d46ed65599cd2223b029ac30c08496a80b,"def schedule(
+        self, updates, time_zone=time_zone, media=media, template=global_template
+    ):
+        """"""
+        Post multiple Twitter Updates from a list of tuples.
+
+        Parameters
+        ----------
+        updates : list
+            A list of tuples that contains:
+
+            [(""datetime"", ""template"", ""update msg"")]
+
+            e.g.
+
+            [(""2040-10-30 00:05"", template, ""Update msg"")]
+
+            Notes for parsing date and time strings:
+            - If a time zone is not specified, it will be set to local.
+            - When parsing only time information the date will default to today.
+            - The time will be set to 00:00:00 if it's not specified.
+            - A future date is needed, otherwise, a ScheduleError is raised.
+
+            The template is string with a ""$message"".
+
+        time_zone : str, optional
+            Sets a time zone for parsing datetime strings (default is 'local'):
+            https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+        media : str, optional
+            PATH to a local file, or a file-like object (something
+            with a read() method).
+        template : str, optional
+            A global template for all the tweets with a ""None"" value on ""msg[1]"".
+
+        Raises
+        ------
+        ScheduleError
+            When the length of a tuple updates is less or greater than 3.
+        """"""
+        if not isinstance(updates[0], tuple):
+            raise ScheduleError(ScheduleError.wrongListMsg)
+        if template:
+            self.set_global_template(template)
+        if time_zone is not self.time_zone:
+            self.set_time_zone(time_zone)
+        if media:
+            self.set_global_media_file(Path(media))
+
+        self.loop.run_until_complete(self._async_tasks(updates))
+        self.loop.close()",no

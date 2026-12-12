@@ -1,0 +1,158 @@
+126 samples, 0 already evaluated, evaluating 126 (10 alone + 20 shuffled + 3 run-twice each)
+[1/126] stable        PyGraph__test_false_regular_graph__38::Graph.check_regular_graph::S s0  tests=8 flaky=0 cov=1.0    (~15 min left)
+[2/126] partly_broken PyGraph__test_false_cycle_graph__37::Graph.has_cycle::S s0  tests=10 flaky=0 cov=1.0    (~8 min left)
+[3/126] partly_broken PyGraph__test_delete_vertex__35::Graph.delete_vertex::S s0  tests=6 flaky=0 cov=0.667    (~5 min left)
+[4/126] partly_broken PyGraph__test_duplicated_edge__36::SimpleGraph.add_edge::S s0  tests=7 flaky=0 cov=1.0    (~4 min left)
+[5/126] partly_broken PyGraph__test_false_regular_graph__38::Graph.check_regular_graph::S s1  tests=10 flaky=0 cov=0.889    (~6 min left)
+[6/126] partly_broken PyGraph__test_false_cycle_graph__37::Graph.has_cycle::S s1  tests=9 flaky=0 cov=1.0    (~5 min left)
+[7/126] partly_broken PyGraph__test_duplicated_edge__36::SimpleGraph.add_edge::S s1  tests=6 flaky=0 cov=0.909    (~4 min left)
+<unknown>:79: SyntaxWarning: invalid escape sequence '\/'
+[8/126] partly_broken PyGraph__test_delete_vertex__35::Graph.delete_vertex::S s1  tests=7 flaky=0 cov=0.889    (~4 min left)
+[9/126] stable        PyGraph__test_false_regular_graph__38::Graph.check_regular_graph::S s2  tests=8 flaky=0 cov=1.0    (~5 min left)
+[10/126] partly_broken PyGraph__test_false_cycle_graph__37::Graph.has_cycle::S s2  tests=9 flaky=0 cov=1.0    (~4 min left)
+[11/126] partly_broken PyGraph__test_duplicated_edge__36::SimpleGraph.add_edge::S s2  tests=8 flaky=0 cov=0.909    (~4 min left)
+[12/126] partly_broken PyGraph__test_delete_vertex__35::Graph.delete_vertex::S s2  tests=6 flaky=0 cov=0.556    (~4 min left)
+[13/126] stable        PyGraph__test_num_vertex__42::Graph.num_vertex::S s0  tests=5 flaky=0 cov=1.0    (~4 min left)
+[14/126] partly_broken PyPDFForm__test_register_font_and_is_registered__7::Font.is_registered::S s0  tests=4 flaky=0 cov=1.0    (~5 min left)
+[15/126] partly_broken PyGraph__test_num_vertex__42::Graph.num_vertex::S s1  tests=5 flaky=0 cov=1.0    (~4 min left)
+[16/126] partly_broken PyGraph__test_num_vertex__42::Graph.num_vertex::S s2  tests=7 flaky=0 cov=1.0    (~5 min left)
+[17/126] broken        coo__test_schedule_time_zone_media__30::Coo.schedule::S s0  tests=6 flaky=0 cov=None    (~5 min left)
+[18/126] partly_broken PyPDFForm__test_register_font_and_is_registered__7::Font.is_registered::S s1  tests=4 flaky=0 cov=0.6    (~5 min left)
+[19/126] invalid       PyPDFForm__test_register_font_and_is_registered__7::Font.is_registered::S s2  tests=- flaky=- cov=-  syntax_error  (~4 min left)
+[20/126] partly_broken dzonegit__test_get_head__18::get_head::S s0  tests=5 flaky=0 cov=0.8    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[21/126] partly_broken engfmt__test_number_recognition__14::Quantity.__new__::S s0  tests=7 flaky=0 cov=0.966    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[22/126] partly_broken engfmt__test_number_recognition__14::Quantity.__new__::S s1  tests=11 flaky=0 cov=1.0    (~5 min left)
+[23/126] broken        PyPDFForm__test_register_font_and_is_registered__7::Font.register_font::S s0  tests=4 flaky=0 cov=0.0    (~5 min left)
+[24/126] broken        PyPDFForm__test_register_font_and_is_registered__7::Font.register_font::S s1  tests=- flaky=- cov=-  does not run: E   ImportError: cannot import name 'TTFError' from 'reportlab.pdfbase.pdfmetrics' (verify_work/wo  (~5 min left)
+[25/126] broken        PyPDFForm__test_register_font_and_is_registered__7::Font.register_font::S s2  tests=- flaky=- cov=-  does not run: E   ModuleNotFoundError: No module named 'reportlab.pdfgen.fonts'  (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[26/126] partly_broken engfmt__test_number_recognition__14::Quantity.__new__::S s2  tests=8 flaky=0 cov=0.966    (~4 min left)
+[27/126] broken        dzonegit__test_get_head__18::get_head::S s1  tests=5 flaky=0 cov=0.0    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[28/126] partly_broken coo__test_schedule_time_zone_media__30::Coo.schedule::S s1  tests=7 flaky=0 cov=None    (~4 min left)
+[29/126] partly_broken engfmt__test_text_processing__15::all_from_eng_fmt::S s0  tests=9 flaky=0 cov=1.0    (~4 min left)
+[30/126] broken        coo__test_schedule_time_zone_media__30::Coo.schedule::S s2  tests=- flaky=- cov=-  does not run: 1 error in 0.24s  (~4 min left)
+[31/126] broken        engfmt__test_text_processing__15::all_from_eng_fmt::S s1  tests=- flaky=- cov=-  does not run: 6 warnings, 1 error in 0.07s  (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[32/126] partly_broken engfmt__test_number_recognition__14::Quantity.to_unitless_str::S s0  tests=5 flaky=0 cov=1.0    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[33/126] partly_broken engfmt__test_text_processing__15::all_from_eng_fmt::S s2  tests=13 flaky=0 cov=1.0    (~4 min left)
+[34/126] broken        engfmt__test_text_processing__15::all_to_eng_fmt::S s0  tests=- flaky=- cov=-  does not run: 6 warnings, 1 error in 0.07s  (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[35/126] partly_broken engfmt__test_number_recognition__14::Quantity.to_unitless_str::S s1  tests=12 flaky=0 cov=0.8    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[36/126] partly_broken engfmt__test_text_processing__15::all_to_eng_fmt::S s1  tests=7 flaky=0 cov=1.0    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[37/126] partly_broken engfmt__test_number_recognition__14::Quantity.to_unitless_str::S s2  tests=4 flaky=0 cov=1.0    (~4 min left)
+[38/126] partly_broken dzonegit__test_get_head__18::get_head::S s2  tests=5 flaky=0 cov=0.4    (~4 min left)
+<unknown>:189: SyntaxWarning: invalid escape sequence '\A'
+<unknown>:198: SyntaxWarning: invalid escape sequence '\A'
+[39/126] partly_broken engfmt__test_text_processing__15::all_to_eng_fmt::S s2  tests=10 flaky=0 cov=1.0    (~4 min left)
+[40/126] broken        fparser__test_log_cache__25::FortranParser.__init__::S s0  tests=4 flaky=0 cov=0.0    (~4 min left)
+[41/126] partly_broken fparser__test_log_failure__27::FortranParser.parse::S s0  tests=6 flaky=0 cov=1.0    (~4 min left)
+[42/126] broken        fparser__test_log_empty__26::FortranParser.analyze::S s0  tests=4 flaky=0 cov=0.364    (~4 min left)
+[43/126] flaky         fparser__test_log_cache__25::FortranParser.__init__::S s1  tests=6 flaky=1 cov=0.667  second_run  (~4 min left)
+[44/126] partly_broken fparser__test_log_failure__27::FortranParser.parse::S s1  tests=6 flaky=0 cov=0.118    (~4 min left)
+[45/126] flaky         fparser__test_log_empty__26::FortranParser.analyze::S s1  tests=4 flaky=1 cov=0.818  alone+second_run+shuffled  (~4 min left)
+[46/126] partly_broken fparser__test_log_cache__25::FortranParser.__init__::S s2  tests=5 flaky=0 cov=0.0    (~4 min left)
+[47/126] partly_broken ljson__test_unique_check__8::Header.check_data::S s0  tests=9 flaky=0 cov=0.0    (~4 min left)
+[48/126] flaky         fparser__test_log_failure__27::FortranParser.parse::S s2  tests=5 flaky=2 cov=0.294  alone+second_run+shuffled  (~4 min left)
+[49/126] broken        epsagon-python__test_python_wrapper_python_runner_factory_failed__11::python_wrapper::S s0  tests=6 flaky=0 cov=1.0    (~3 min left)
+[50/126] broken        fparser__test_log_empty__26::FortranParser.analyze::S s2  tests=4 flaky=0 cov=0.0    (~3 min left)
+<unknown>:152: SyntaxWarning: invalid escape sequence '\('
+<unknown>:159: SyntaxWarning: invalid escape sequence '\('
+[51/126] partly_broken ljson__test_unique_check__8::Header.check_data::S s1  tests=7 flaky=0 cov=0.0    (~3 min left)
+[52/126] broken        parso__test_permission_error__9::Grammar.parse::S s0  tests=11 flaky=0 cov=0.0    (~3 min left)
+[53/126] broken        parso__test_permission_error__9::Grammar.parse::S s1  tests=- flaky=- cov=-  does not run: E   SyntaxError: keyword argument repeated: diff_cache  (~3 min left)
+[54/126] partly_broken ljson__test_unique_check__8::Header.check_data::S s2  tests=7 flaky=0 cov=0.667    (~3 min left)
+[55/126] partly_broken ljson__test_unique_check__8::Table.additem::S s0  tests=6 flaky=0 cov=0.286    (~3 min left)
+[56/126] broken        parso__test_permission_error__9::Grammar.parse::S s2  tests=11 flaky=0 cov=0.0    (~3 min left)
+[57/126] partly_broken ljson__test_unique_check__8::Table.additem::S s1  tests=7 flaky=0 cov=1.0    (~3 min left)
+[58/126] stable        parso__test_permission_error__9::parse::S s0  tests=6 flaky=0 cov=1.0    (~3 min left)
+[59/126] broken        ljson__test_unique_check__8::Table.additem::S s2  tests=6 flaky=0 cov=0.0    (~3 min left)
+[60/126] stable        parso__test_permission_error__9::parse::S s1  tests=7 flaky=0 cov=1.0    (~3 min left)
+[61/126] broken        pyradigm__test_sanity_checks__22::BaseDataset.add_samplet::S s0  tests=8 flaky=0 cov=0.0    (~3 min left)
+[62/126] broken        pyradigm__test_sanity_checks__22::BaseDataset.add_samplet::S s1  tests=- flaky=- cov=-  does not run: ERROR pyradigm/tests/test_gen_BaseDataset_add_samplet_S_s1.py - TypeError: un...  (~3 min left)
+[63/126] partly_broken epsagon-python__test_python_wrapper_python_runner_factory_failed__11::python_wrapper::S s1  tests=6 flaky=0 cov=0.0    (~3 min left)
+[64/126] flaky         parso__test_permission_error__9::parse::S s2  tests=5 flaky=1 cov=1.0  alone+second_run+shuffled  (~3 min left)
+[65/126] broken        epsagon-python__test_python_wrapper_python_runner_factory_failed__11::python_wrapper::S s2  tests=- flaky=- cov=-  does not run: E   ModuleNotFoundError: No module named 'epsagon.wrappers.python_function.wrap_python_function'; 'epsagon.wrappers.python_function' is not a package  (~3 min left)
+[66/126] partly_broken python-fs__test_mkdir__2::mkdir::S s0  tests=7 flaky=0 cov=1.0    (~3 min left)
+[67/126] partly_broken python-fs__test_mkdir__2::mkdir::S s1  tests=6 flaky=0 cov=0.0    (~3 min left)
+[68/126] broken        python-fs__test_mkdir__2::mkdir::S s2  tests=- flaky=- cov=-  does not run: PermissionError: Permission denied  (~3 min left)
+[69/126] broken        pyradigm__test_sanity_checks__22::BaseDataset.add_samplet::S s2  tests=10 flaky=0 cov=0.0    (~3 min left)
+[70/126] stable        python-fs__test_mkdir_recursive__3::mkdir::S s0  tests=6 flaky=0 cov=1.0    (~3 min left)
+[71/126] partly_broken python-fs__test_mkdir_recursive__3::mkdir::S s1  tests=6 flaky=0 cov=1.0    (~3 min left)
+[72/126] stable        python-fs__test_mkdir_recursive__3::mkdir::S s2  tests=6 flaky=0 cov=1.0    (~3 min left)
+[73/126] broken        pyradigm__test_sanity_checks__22::BaseDataset.save::S s0  tests=6 flaky=0 cov=0.0    (~3 min left)
+[74/126] partly_broken python-fs__test_rename_directory__4::rename::S s0  tests=6 flaky=0 cov=1.0    (~3 min left)
+[75/126] broken        python-fs__test_rename_directory__4::rename::S s1  tests=- flaky=- cov=-  does not run: ERROR fs/tests/test_gen_rename_S_s1.py - TypeError: 'type' object is not subs...  (~3 min left)
+[76/126] partly_broken python-fs__test_rename_directory__4::rename::S s2  tests=6 flaky=0 cov=1.0    (~3 min left)
+[77/126] broken        pyradigm__test_sanity_checks__22::BaseDataset.save::S s1  tests=5 flaky=0 cov=0.0    (~3 min left)
+[78/126] partly_broken python-fs__test_rename_file__5::rename::S s0  tests=5 flaky=0 cov=1.0    (~3 min left)
+[79/126] broken        python-fs__test_rename_file__5::rename::S s1  tests=- flaky=- cov=-  does not run: 1 error in 0.07s  (~3 min left)
+[80/126] stable        python-fs__test_rename_file__5::rename::S s2  tests=5 flaky=0 cov=1.0    (~3 min left)
+[81/126] broken        epsagon-python__test_python_wrapper_python_runner_factory_failed__11::wrap_python_function::S s0  tests=7 flaky=0 cov=0.0    (~3 min left)
+[82/126] partly_broken pyradigm__test_sanity_checks__22::BaseDataset.save::S s2  tests=7 flaky=0 cov=0.0    (~2 min left)
+[83/126] flaky         python-fs__test_touch_on_new_file__6::touch::S s0  tests=4 flaky=2 cov=1.0  alone+second_run+shuffled  (~2 min left)
+[84/126] stable        pythondi__test_configure__28::Provider.bind::S s0  tests=8 flaky=0 cov=1.0    (~2 min left)
+[85/126] partly_broken python-fs__test_touch_on_new_file__6::touch::S s1  tests=4 flaky=0 cov=1.0    (~2 min left)
+[86/126] stable        pythondi__test_configure__28::Provider.bind::S s1  tests=10 flaky=0 cov=1.0    (~2 min left)
+[87/126] partly_broken python-fs__test_touch_on_new_file__6::touch::S s2  tests=4 flaky=0 cov=1.0    (~2 min left)
+[88/126] stable        pythondi__test_configure__28::Provider.bind::S s2  tests=7 flaky=0 cov=1.0    (~2 min left)
+[89/126] broken        skelpy__test_create_package_dir__12::PackageMaker._create_package_dir::S s0  tests=5 flaky=0 cov=0.0    (~2 min left)
+[90/126] partly_broken pingouin__test_logistic_regression__45::logistic_regression::S s0  tests=14 flaky=0 cov=None    (~2 min left)
+[91/126] broken        pythondi__test_configure__28::configure::S s0  tests=3 flaky=0 cov=0.0    (~2 min left)
+<unknown>:129: SyntaxWarning: invalid escape sequence '\('
+[92/126] partly_broken skelpy__test_create_package_dir__12::PackageMaker._create_package_dir::S s1  tests=4 flaky=0 cov=1.0    (~2 min left)
+[93/126] stable        pythondi__test_configure__28::configure::S s1  tests=3 flaky=0 cov=1.0    (~2 min left)
+[94/126] partly_broken skelpy__test_create_package_dir__12::PackageMaker._create_package_dir::S s2  tests=6 flaky=0 cov=1.0    (~2 min left)
+[95/126] broken        pythondi__test_configure__28::configure::S s2  tests=4 flaky=0 cov=0.0    (~2 min left)
+[96/126] broken        skelpy__test_write_init__13::PackageMaker._write_init::S s0  tests=3 flaky=0 cov=1.0    (~2 min left)
+[97/126] broken        epsagon-python__test_python_wrapper_python_runner_factory_failed__11::wrap_python_function::S s1  tests=5 flaky=0 cov=0.0    (~2 min left)
+[98/126] partly_broken skelpy__test_write_init__13::PackageMaker._write_init::S s1  tests=3 flaky=0 cov=0.0    (~2 min left)
+[99/126] broken        skelpy__test_write_init__13::PackageMaker._write_init::S s2  tests=3 flaky=0 cov=1.0    (~2 min left)
+<unknown>:160: SyntaxWarning: invalid escape sequence '\['
+[100/126] partly_broken thundra-lambda-agent-python__test_log_plugin_with_initialization__29::ThundraLogHandler.emit::S s0  tests=9 flaky=0 cov=1.0    (~2 min left)
+[101/126] broken        thundra-lambda-agent-python__test_log_plugin_with_initialization__29::ThundraLogHandler.emit::S s1  tests=- flaky=- cov=-  does not run: E   ImportError: cannot import name 'BaseLogHandler' from 'logging.handlers' (/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework  (~2 min left)
+[102/126] stable        epsagon-python__test_python_wrapper_python_runner_factory_failed__11::wrap_python_function::S s2  tests=6 flaky=0 cov=1.0    (~2 min left)
+[103/126] broken        thundra-lambda-agent-python__test_log_plugin_with_initialization__29::ThundraLogHandler.emit::S s2  tests=6 flaky=0 cov=0.2    (~2 min left)
+[104/126] stable        yamicache__test_serialization__17::Cache.deserialize::S s0  tests=5 flaky=0 cov=1.0    (~2 min left)
+[105/126] partly_broken yamicache__test_main__16::Cache.cached::S s0  tests=9 flaky=0 cov=0.118    (~1 min left)
+[106/126] stable        yamicache__test_serialization__17::Cache.deserialize::S s1  tests=5 flaky=0 cov=1.0    (~1 min left)
+[107/126] stable        yamicache__test_serialization__17::Cache.deserialize::S s2  tests=6 flaky=0 cov=1.0    (~1 min left)
+[108/126] partly_broken pingouin__test_logistic_regression__45::logistic_regression::S s1  tests=15 flaky=0 cov=None    (~1 min left)
+<unknown>:168: SyntaxWarning: invalid escape sequence '\('
+[109/126] stable        yamicache__test_serialization__17::Cache.serialize::S s0  tests=5 flaky=0 cov=1.0    (~1 min left)
+[110/126] partly_broken yamicache__test_serialization__17::Cache.serialize::S s1  tests=5 flaky=0 cov=1.0    (~1 min left)
+[111/126] partly_broken yamicache__test_serialization__17::Cache.serialize::S s2  tests=5 flaky=0 cov=1.0    (~1 min left)
+[112/126] broken        zenmake__testUsedWafTaskKeys__19::getUsedWafTaskKeys::S s0  tests=- flaky=- cov=-  does not run: E   ImportError: cannot import name 'Context' from 'zm.waf' (verify_work/work/zenmake__testUsedWaf  (~1 min left)
+[113/126] partly_broken yamicache__test_main__16::Cache.cached::S s1  tests=8 flaky=0 cov=0.118    (~1 min left)
+[114/126] broken        zenmake__testUsedWafTaskKeys__19::getUsedWafTaskKeys::S s1  tests=3 flaky=0 cov=None    (~1 min left)
+[115/126] stable        zenmake__testUsedWafTaskKeys__19::getUsedWafTaskKeys::S s2  tests=4 flaky=0 cov=None    (~1 min left)
+[116/126] partly_broken zenmake__testUsedWafTaskKeys__19::registerUsedWafTaskKeys::S s0  tests=7 flaky=0 cov=None    (~1 min left)
+[117/126] broken        zenmake__testUsedWafTaskKeys__19::registerUsedWafTaskKeys::S s1  tests=5 flaky=0 cov=None    (~1 min left)
+[118/126] partly_broken yamicache__test_main__16::Cache.cached::S s2  tests=9 flaky=0 cov=0.118    (~1 min left)
+[119/126] stable        zenmake__testUsedWafTaskKeys__19::registerUsedWafTaskKeys::S s2  tests=5 flaky=0 cov=None    (~1 min left)
+[120/126] partly_broken pingouin__test_logistic_regression__45::logistic_regression::S s2  tests=14 flaky=0 cov=None    (~0 min left)
+[121/126] flaky         volux__test_remove_missing_module__10::VoluxOperator.add_module::S s0  tests=6 flaky=3 cov=0.0  shuffled  (~0 min left)
+[122/126] flaky         volux__test_remove_missing_module__10::VoluxOperator.add_module::S s1  tests=7 flaky=4 cov=0.0  shuffled  (~1 min left)
+[123/126] flaky         volux__test_remove_missing_module__10::VoluxOperator.add_module::S s2  tests=9 flaky=7 cov=0.0  shuffled  (~1 min left)
+[124/126] flaky         volux__test_remove_missing_module__10::VoluxOperator.remove_module::S s0  tests=4 flaky=2 cov=0.5  shuffled  (~1 min left)
+[125/126] broken        volux__test_remove_missing_module__10::VoluxOperator.remove_module::S s1  tests=4 flaky=0 cov=0.0    (~0 min left)
+[126/126] flaky         volux__test_remove_missing_module__10::VoluxOperator.remove_module::S s2  tests=4 flaky=4 cov=1.0  shuffled  (~0 min left)
+
+Summary per condition:
+  S   samples= 126 usable= 125 flaky=8.0% stable=15.2% broken=30.4% | tests=726 test_flaky=3.7% | coverage=0.634
+
+Files in evaluation_S/: eval_samples.csv, eval_tests.csv, summary.csv
