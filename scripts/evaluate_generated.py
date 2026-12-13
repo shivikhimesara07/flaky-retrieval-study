@@ -41,9 +41,9 @@ import ast
 import csv
 import json
 import os
-import random
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -57,7 +57,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validate_pairs as vp  # noqa: E402  (reuses the run-twice plugin and clean environment)
 
-TIMEOUT_S = 180
+TIMEOUT_S = 120  # per pytest run; change with --run-timeout
+MAX_TIMEOUTS = 2  # a sample whose runs time out this often is labelled broken (hangs) and stopped
 
 SHUFFLE_PLUGIN = """
 import os, random
@@ -68,10 +69,59 @@ def pytest_collection_modifyitems(items):
 LOCKS = defaultdict(threading.Lock)
 OUT_LOCK = threading.Lock()
 
+# --- Ctrl+C safety -------------------------------------------------------------------------
+# Every child process runs in its OWN process group, so the terminal's Ctrl+C (which goes to the
+# whole foreground group) cannot kill a pytest run in the middle of a sample and leave a damaged
+# result. On Ctrl+C the main thread sets STOP, kills the live children itself, and the sample in
+# progress is dropped without being recorded (it is simply evaluated again next time).
+STOP = threading.Event()
+LIVE = set()
+LIVE_LOCK = threading.Lock()
+
+
+class Interrupted(Exception):
+    pass
+
+
+def kill_group(proc):
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except (ProcessLookupError, PermissionError):
+        pass
+
+
+def kill_live():
+    with LIVE_LOCK:
+        procs = list(LIVE)
+    for pr in procs:
+        kill_group(pr)
+
+
+def run_group(cmd, cwd=None, env=None, timeout=None, check_stop=True):
+    """Run a command in its own process group. Returns (exit code or None if it timed out, output).
+    A timeout kills the whole group (also anything the test started). Raises Interrupted after Ctrl+C."""
+    proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, start_new_session=True)
+    with LIVE_LOCK:
+        LIVE.add(proc)
+    try:
+        out, _ = proc.communicate(timeout=timeout)
+        code = proc.returncode
+    except subprocess.TimeoutExpired:
+        kill_group(proc)
+        out, _ = proc.communicate()
+        code = None
+    finally:
+        with LIVE_LOCK:
+            LIVE.discard(proc)
+    if check_stop and STOP.is_set():
+        raise Interrupted()
+    return code, out or ""
+
 
 # ------------------------------------------------------------------ pytest runs
 
-def run_pytest(py, repo, args, twice=False, shuffle_seed=None, timeout=TIMEOUT_S):
+def run_pytest(py, repo, args, twice=False, shuffle_seed=None, timeout=None):
     """One fresh pytest process. Returns ({test_key: outcome}, collection_error_text)."""
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "r.xml"
@@ -87,10 +137,8 @@ def run_pytest(py, repo, args, twice=False, shuffle_seed=None, timeout=TIMEOUT_S
             extra += ["-p", "eval_shuffle"]
         cmd = [py, "-m", "pytest", "-p", "no:randomly", "-p", "no:cacheprovider", "-q", "--no-header",
                "-o", "addopts=", f"--junitxml={xml}", *extra, *args]
-        try:
-            r = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, text=True, timeout=timeout)
-            out = r.stdout + r.stderr
-        except subprocess.TimeoutExpired:
+        code, out = run_group(cmd, cwd=repo, env=env, timeout=timeout or TIMEOUT_S)
+        if code is None:
             return None, "timeout"
         if not xml.exists():
             return {}, out[-1500:]
@@ -153,9 +201,9 @@ def run_outcomes(r, stem, expected):
 # ------------------------------------------------------------------ checkout handling
 
 def reset_checkout(repo):
-    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--", "."], capture_output=True)
+    run_group(["git", "-C", str(repo), "checkout", "-q", "--", "."], timeout=120, check_stop=False)
     # -d: untracked dirs too; no -x, so ignored files (e.g. *.egg-info of an editable install) stay
-    subprocess.run(["git", "-C", str(repo), "clean", "-q", "-f", "-d"], capture_output=True)
+    run_group(["git", "-C", str(repo), "clean", "-q", "-f", "-d"], timeout=120, check_stop=False)
 
 
 def target_lines(repo, target_file, target):
@@ -179,22 +227,26 @@ def coverage_of_target(py, repo, rel_test, target_file, target):
     rng = target_lines(repo, target_file, target)
     if not rng:
         return None
-    subprocess.run(["uv", "pip", "install", "-q", "--python", py, "coverage"], capture_output=True)
+    run_group(["uv", "pip", "install", "-q", "--python", py, "coverage"], timeout=180)
     with tempfile.TemporaryDirectory() as tmp:
         env = vp.clean_env()
         env["COVERAGE_FILE"] = str(Path(tmp) / ".cov")
-        try:
-            subprocess.run([py, "-m", "coverage", "run", f"--include={Path(repo) / target_file}", "-m", "pytest",
-                            "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "-o", "addopts=", rel_test],
-                           cwd=repo, env=env, capture_output=True, text=True, timeout=TIMEOUT_S)
-        except subprocess.TimeoutExpired:
+        # measure by PACKAGE, not by path: some projects are installed as a copy in site-packages,
+        # and the tests import that copy instead of the checkout
+        parts = Path(target_file).with_suffix("").parts
+        parts = parts[1:] if parts and parts[0] == "src" else parts
+        code, _ = run_group([py, "-m", "coverage", "run", f"--source={parts[0]}", "-m", "pytest",
+                             "-q", "-p", "no:cacheprovider", "-p", "no:randomly", "-o", "addopts=", rel_test],
+                            cwd=repo, env=env, timeout=TIMEOUT_S)
+        if code is None:
             return None
         js = Path(tmp) / "c.json"
-        subprocess.run([py, "-m", "coverage", "json", "-o", str(js)], cwd=repo, env=env, capture_output=True)
+        run_group([py, "-m", "coverage", "json", "-o", str(js)], cwd=repo, env=env, timeout=120)
         if not js.exists():  # "no data": the tests never reached the target's file
             return 0.0
         files = json.loads(js.read_text()).get("files", {})
-    info = next(iter(files.values()), None)
+    suffix = "/".join(parts) + ".py"
+    info = next((v for k, v in files.items() if k.replace("\\", "/").endswith(suffix)), None)
     if not info:
         return 0.0
     lo, hi = rng
@@ -252,16 +304,45 @@ def evaluate_sample(g, pair, a, seed_base):
                 res.update(label="broken", reason="does not run: " + last_line(msg))
                 return res, []
             runs["alone"].append(first)
+            timeouts = [0]
+
+            def do(kind, args, **kw):
+                """One run of the generated file on its own (alone / run-twice). A timeout here is the
+                generated test's own fault: it counts as a failure, and two of them stop the sample."""
+                if STOP.is_set():
+                    raise Interrupted()
+                r, _ = run_pytest(py, repo, args, **kw)
+                if r is None:
+                    timeouts[0] += 1
+                runs[kind].append(run_outcomes(r, stem, first))
+                return timeouts[0] < MAX_TIMEOUTS
+
+            def hung():
+                res.update(label="broken", reason=f"hangs (a run took over {TIMEOUT_S}s, {timeouts[0]} times)")
+                return res, []
+
             for _ in range(a.alone - 1):
-                r, _ = run_pytest(py, repo, [rel])
-                runs["alone"].append(run_outcomes(r, stem, first))
-            for i in range(a.shuffled):
-                args = [rel] if flaky_module == rel else [rel, flaky_module]
-                r, _ = run_pytest(py, repo, args, shuffle_seed=seed_base + i)
+                if not do("alone", [rel]):
+                    return hung()
+            # Shuffled runs also contain the PROJECT's test module, and some project tests hang in
+            # certain orders by themselves (e.g. volux starts sync threads that never stop). A shuffled
+            # run that times out says nothing about the generated tests, so it is DISCARDED and replaced
+            # by a run with the next seed (up to --shuffled extra attempts), and counted separately.
+            sh_args = [rel] if flaky_module == rel else [rel, flaky_module]
+            discarded, seed_i = 0, 0
+            while len(runs["shuffled"]) < a.shuffled and seed_i < 2 * a.shuffled:
+                if STOP.is_set():
+                    raise Interrupted()
+                r, _ = run_pytest(py, repo, sh_args, shuffle_seed=seed_base + seed_i)
+                seed_i += 1
+                if r is None:
+                    discarded += 1
+                    continue
                 runs["shuffled"].append(run_outcomes(r, stem, first))
+            res["discarded_shuffled_runs"] = discarded
             for _ in range(a.twice):
-                r, _ = run_pytest(py, repo, [rel], twice=True)
-                runs["twice"].append(run_outcomes(r, stem, first))
+                if not do("twice", [rel], twice=True):
+                    return hung()
             cov = None
             if not a.no_coverage and g.get("target_file"):
                 reset_checkout(repo)
@@ -349,6 +430,7 @@ def write_csv(path, rows, fields=None):
 # ------------------------------------------------------------------ main
 
 def main():
+    global TIMEOUT_S
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("generations")
     ap.add_argument("pairs_json")
@@ -361,9 +443,12 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--workers", type=int, default=4, help="pairs evaluated in parallel")
     ap.add_argument("--no-coverage", action="store_true")
+    ap.add_argument("--run-timeout", type=int, default=TIMEOUT_S,
+                    help="seconds before one pytest run is stopped; a sample that times out twice is labelled broken (hangs)")
     ap.add_argument("--out", default="evaluation")
     a = ap.parse_args()
 
+    TIMEOUT_S = a.run_timeout
     gens = [json.loads(l) for l in open(a.generations) if l.strip()]
     gens = [g for g in gens if g.get("status") != "request_failed"]
     # keep the latest record per (prompt, sample, model)
@@ -409,14 +494,20 @@ def main():
     # sample index -> distinct seeds per sample, so shuffles differ between samples too
     def job(ix_g):
         ix, g = ix_g
+        if STOP.is_set():
+            return
         try:
             res, tests = evaluate_sample(g, pairs[g["pair_id"]], a, a.seed + 1000 * ix)
+        except Interrupted:
+            return
         except Exception as e:
             res, tests = ({k: g.get(k) for k in ("prompt_id", "sample", "pair_id", "target_id", "condition",
                                                  "project", "pattern", "target", "model")}
                           | {"label": "error", "reason": repr(e)[:200]}), []
         res["tests"] = tests
         with OUT_LOCK:
+            if STOP.is_set():  # Ctrl+C arrived while this sample was finishing: do not trust it
+                return
             with open(detail, "a") as f:
                 f.write(json.dumps(res) + "\n")
             n[0] += 1
@@ -433,10 +524,24 @@ def main():
 
     def pair_job(items):
         for it in items:
+            if STOP.is_set():
+                return
             job(it)
 
-    with ThreadPoolExecutor(a.workers) as ex:
+    ex = ThreadPoolExecutor(a.workers)
+    try:
         list(ex.map(pair_job, by_pair.values()))
+        ex.shutdown(wait=True)
+    except KeyboardInterrupt:
+        STOP.set()
+        kill_live()
+        print("\nStopping... the sample in progress is dropped (it is evaluated again next time); "
+              "everything finished so far is saved. Run the same command to continue.", flush=True)
+        try:
+            ex.shutdown(wait=True, cancel_futures=True)
+        except KeyboardInterrupt:
+            os._exit(130)
+        sys.exit(130)
 
     allres = [json.loads(l) for l in detail.read_text().splitlines()]
     keep = {(r["prompt_id"], r["sample"], r.get("model")): r for r in allres}
@@ -444,7 +549,8 @@ def main():
     tests = [t for s in samples for t in s.get("tests", [])]
     write_csv(out / "eval_samples.csv", samples,
               ["prompt_id", "sample", "condition", "pair_id", "project", "pattern", "target", "model", "label",
-               "n_tests", "n_stable", "n_flaky", "n_broken", "n_skipped", "fails_in", "coverage", "reason"])
+               "n_tests", "n_stable", "n_flaky", "n_broken", "n_skipped", "fails_in", "coverage",
+               "discarded_shuffled_runs", "reason"])
     write_csv(out / "eval_tests.csv", tests,
               ["prompt_id", "sample", "condition", "pair_id", "test", "label", "fails_in", "alone_pass",
                "shuffled_pass", "second_run_pass"])

@@ -102,6 +102,12 @@ with the flaky test's module (new seed each run), and 3x with every test run twi
 (catches NIO). Each test function is labelled stable / flaky / broken (flaky ones also say where they
 failed: alone, shuffled, second_run); each sample is flaky if any of its tests is. One extra coverage.py
 run gives line coverage of the target function. The checkout is reset after every sample.
+Each pytest run is stopped after 120 s (--run-timeout). A shuffled run that times out is discarded and
+replaced by one with the next seed (up to 20 extra): the shuffled runs include the project's own test module,
+and some project tests hang by themselves in certain orders (volux starts threads that never stop), which
+says nothing about the generated tests. The number is recorded per file (discarded_shuffled_runs). A file
+whose alone or run-twice runs time out twice is labelled broken (it hangs). Coverage is measured by
+package (coverage run --source), so projects installed as a copy in site-packages are measured too.
 Outputs in the --out folder: eval_samples.jsonl (the record evaluation appends to), and eval_samples.csv,
 eval_tests.csv, summary.csv (rates per condition), rebuilt from all rows of eval_samples.jsonl after every run.
 So several runs can add conditions to one folder (run_S.sh adds S this way). Resumes where it stopped;
