@@ -2,7 +2,7 @@
 # SteadyRAG (S): example selection with static + rerun checks -> generate -> standard evaluation.
 # Same model and settings as R: gemma4:latest, temperature 0.8, num_ctx 16384, seeds 1000-1002, 3 samples.
 # Re-running continues where it stopped (generation and evaluation resume; selection reruns, cached per run).
-# Run it after evaluation/matched_42_targets/ exists (README step 12): S is added to that folder.
+# Run it after evaluation/matched_42_targets/ exists (README step 5): S is added to that folder.
 set -euo pipefail
 PY="${PYTHON:-python3}"
 cd "$(dirname "$0")/.."

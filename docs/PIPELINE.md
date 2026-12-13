@@ -46,8 +46,8 @@ Look in log.txt before giving up on a project you want; a pinned dependency is o
     python scripts/find_targets.py data/pairs_verified.json --top 3
 Runs each flaky test under coverage.py, lists the project functions it executes or calls, and
 scores them (called by the test, executed, has a docstring, size, public). Writes
-data/target_candidates.csv (all) and data/targets.csv (top N). Review by hand: data/targets.csv shipped here is
-our hand-picked list (one primary target per pair, plus a secondary one where useful).
+data/target_candidates.csv (all) and data/targets.csv (top N). Review by hand: data/targets.csv
+shipped here is our hand-picked list (one primary target per pair, plus a secondary one where useful).
 
 ## Building the prompts (conditions N, F, X, FX)
     python scripts/build_prompts.py data/pairs_verified.json data/targets.csv               # all targets
@@ -63,7 +63,7 @@ plus the context it depends on (imports, module-level state, fixtures, class att
     python scripts/generate_ollama.py prompts/prompts_R.jsonl --model gemma4:latest --num-predict 8192 --out generations
     python scripts/analyze_retrieval.py prompts/prompts_R.jsonl data/pairs_verified.json --kept data/kept_pairs_tierA.csv \
            --eval evaluation/matched_42_targets/eval_samples.csv --eval-tests evaluation/matched_42_targets/eval_tests.csv
-R is generated into generations/ and evaluated with the other conditions (README steps 10-12); the
+R is generated into generations/ and evaluated with the other conditions (README steps 4-5); the
 retrieval analysis reads the 42-target evaluation, which holds both R and N.
 R shows the 3 tests of the pre-fix test suite most similar to the target (BM25, k1=1.5, b=0.75; query =
 target name + code; every test function in the suite is a candidate, flaky ones included). Each record
@@ -71,7 +71,7 @@ keeps the ranked tests in `retrieved`. analyze_retrieval.py reports how often re
 own flaky test, a verified flaky test of any of our pairs, or a risky test (flaky marker, or Ruff
 DTZ/S311/S108/S113/PLW0603/RUF012), and, with evaluation files holding R and N rows, R vs. N flakiness
 (flaky files, flaky tests, flaky among passing, coverage, per target). Writes results/retrieval_report.csv.
-Needs ruff (pip install ruff).
+Needs ruff (uv tool install ruff).
 
 ## Generating tests with Ollama
     ollama pull gemma4:latest
@@ -79,9 +79,13 @@ Needs ruff (pip install ruff).
     python scripts/generate_ollama.py prompts/prompts.jsonl --model gemma4:latest --num-predict 8192 --out generations           # full run
 3 samples per prompt at temperature 0.8 (seed 1000+k, so runs repeat). The study used gemma4:latest with
 --num-predict 8192 for every condition; --think (auto/on/off) controls the model's thinking mode (auto =
-the model's default). Each record stores the model's digest, quantization and the machine it ran on. Saves the extracted code in
-generations/code/, the full replies in generations/raw/, and one line per sample in
-generations/generations.jsonl (status ok / syntax_error / no_code / no_tests / request_failed).
+the model's default). Each record stores the model's digest, quantization and the machine it ran on.
+Saves the extracted code in generations/code/, the full replies in generations/raw/, and one line per
+sample in generations/generations.jsonl (status ok / syntax_error / no_code / no_tests / request_failed).
+A reply that was cut off is reported; delete its line from generations.jsonl and rerun to regenerate it.
+(In the repo, three N samples have no line in generations.jsonl - parso__test_permission_error__9 Grammar.parse
+sample 0, yamicache__test_main__16 Cache.cached samples 1 and 2 - but their files are in code/ and raw/ and
+they are evaluated like every other sample.)
 It stops and resumes safely. Nothing is written into the checkouts; evaluation copies each sample to
 its save_path in the pre-fix checkout. --num-ctx defaults to 16384 because Ollama's own default is
 small and silently cuts long prompts; a warning is printed if a prompt or reply was cut.
@@ -90,7 +94,7 @@ small and silently cuts long prompts; a warning is printed if a prompt or reply 
     python scripts/evaluate_generated.py generations/generations.jsonl data/pairs_verified.json \
            --prompts prompts/prompts_all.jsonl --conditions N F X FX R --out evaluation/all_46_targets
     python scripts/evaluate_generated.py generations/generations.jsonl data/pairs_verified.json --limit 6 --out /tmp/eval_trial   # trial
-Install coverage and pytest-mock into every pair's venv first (README step 7): some generated tests use
+Install coverage and pytest-mock into every pair's venv first (README step 1): some generated tests use
 pytest-mock's `mocker` fixture. --prompts must hold the prompts of every evaluated condition (it is
 where the target's source file is looked up for coverage).
 For each sample: copies it into the pair's pre-fix checkout, runs it 10x alone, 20x shuffled together
@@ -100,7 +104,8 @@ failed: alone, shuffled, second_run); each sample is flaky if any of its tests i
 run gives line coverage of the target function. The checkout is reset after every sample.
 Outputs in the --out folder: eval_samples.jsonl (the record evaluation appends to), and eval_samples.csv,
 eval_tests.csv, summary.csv (rates per condition), rebuilt from all rows of eval_samples.jsonl after every run.
-So several runs can add conditions to one folder (run_S.sh adds S this way). Resumes where it stopped. Checkout paths come from pairs_verified.json on this machine.
+So several runs can add conditions to one folder (run_S.sh adds S this way). Resumes where it stopped;
+checkout paths come from pairs_verified.json on this machine.
 
 ## The 42 analysed targets
 PyGraph had 9 of the 35 verified pairs, mostly order-dependent tests with the same cause, so it is capped
