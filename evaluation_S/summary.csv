@@ -1,2 +1,0 @@
-condition,samples,usable_samples,sample_flaky_rate,sample_stable_rate,sample_broken_rate,sample_partly_broken_rate,tests,test_flaky_rate,test_pass_rate,test_broken_rate,mean_target_coverage
-S,126,125,0.08,0.152,0.304,0.464,726,0.037,0.467,0.496,0.634
