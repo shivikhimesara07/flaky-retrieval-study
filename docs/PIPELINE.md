@@ -1,4 +1,6 @@
-# Flaky dataset tools
+# Pipeline notes
+
+Details behind each step of the README's *Reproducing the study*.
 
 Requirements: Linux or macOS, git, Python 3.11+ (to run the scripts), and uv
 (`curl -LsSf https://astral.sh/uv/install.sh | sh`). uv downloads Python 3.8+ for the projects
@@ -71,10 +73,12 @@ DTZ/S311/S108/S113/PLW0603/RUF012), and, with evaluation files holding R and N r
 Needs ruff (pip install ruff).
 
 ## Generating tests with Ollama
-    ollama pull qwen2.5-coder:7b
-    python generate_ollama.py prompts.jsonl --model qwen2.5-coder:7b --conditions N F --limit 4   # trial
-    python generate_ollama.py prompts.jsonl --model qwen2.5-coder:7b --skip-capped                 # full run
-3 samples per prompt at temperature 0.8 (seed 1000+k, so runs repeat). Saves the extracted code in
+    ollama pull gemma4:latest
+    python generate_ollama.py prompts.jsonl --model gemma4:latest --num-predict 8192 --conditions N F --limit 4   # trial
+    python generate_ollama.py prompts.jsonl --model gemma4:latest --num-predict 8192 --conditions N F             # full run
+3 samples per prompt at temperature 0.8 (seed 1000+k, so runs repeat). The study used gemma4:latest with
+--num-predict 8192 for every condition; --think (auto/on/off) controls the model's thinking mode (auto =
+the model's default). Each record stores the model's digest, quantization and the machine it ran on. Saves the extracted code in
 generations/code/, the full replies in generations/raw/, and one line per sample in
 generations/generations.jsonl (status ok / syntax_error / no_code / no_tests / request_failed).
 It stops and resumes safely. Nothing is written into the checkouts; evaluation copies each sample to
@@ -82,8 +86,11 @@ its save_path in the pre-fix checkout. --num-ctx defaults to 16384 because Ollam
 small and silently cuts long prompts; a warning is printed if a prompt or reply was cut.
 
 ## Evaluating the generated tests
-    python evaluate_generated.py generations/generations.jsonl pairs_verified.json
+    python evaluate_generated.py generations/generations.jsonl pairs_verified.json --prompts prompts.jsonl
     python evaluate_generated.py generations/generations.jsonl pairs_verified.json --limit 6   # trial
+Install coverage and pytest-mock into every pair's venv first (README step 3): some generated tests use
+pytest-mock's `mocker` fixture. --prompts must hold the prompts of every evaluated condition (it is
+where the target's source file is looked up for coverage).
 For each sample: copies it into the pair's pre-fix checkout, runs it 10x alone, 20x shuffled together
 with the flaky test's module (new seed each run), and 3x with every test run twice in one process
 (catches NIO). Each test function is labelled stable / flaky / broken (flaky ones also say where they
@@ -92,15 +99,40 @@ run gives line coverage of the target function. The checkout is reset after ever
 Outputs in evaluation/: eval_samples.csv, eval_tests.csv, summary.csv (rates per condition).
 Resumes where it stopped. Checkout paths come from pairs_verified.json on this machine.
 
+## The 42 analysed targets
+PyGraph had 9 of the 35 verified pairs, mostly order-dependent tests with the same cause, so it is capped
+at 5 pairs (targets.csv, column over_project_cap_5): 31 pairs, 42 targets.
+    python filter_matched42.py targets.csv --eval evaluation_N_F_R --out evaluation_N_F_R_matched42
+    python filter_matched42.py targets.csv --generations generations_X_FX/generations.jsonl \
+           --out generations_X_FX/generations_matched_42.jsonl
+--eval copies an evaluation folder without the capped pairs and recomputes summary.csv with
+evaluate_generated.summarize; --generations filters a generations file (which can then be evaluated).
+
+## SteadyRAG (S)
+    python build_steady_prompts.py pairs_verified.json targets.csv --conditions S --skip-capped --out prompts_S_ranked.jsonl
+    bash run_S.sh
+build_steady_prompts.py ranks each target's test suite with BM25 (as for R) and drops candidates with a
+flaky marker (flaky / rerun in a decorator) or a Ruff finding (DTZ, S311, S108, S113, PLW0603, RUF012).
+select_steady_examples.py then reruns each remaining candidate at the pre-fix commit, in ranked order:
+3 runs alone, 3 runs twice in one process, 5 runs shuffled with its module; a candidate is admitted only if
+it passes every run, and selection stops at 3 admitted examples. Every decision is logged in
+example_rerun_checks.csv. The S prompt holds the admitted examples plus determinism rules. run_S.sh then
+generates and evaluates with the same settings as the other conditions.
+
 ## Paths on your machine (repo_dir, python)
 Every prompt/generation record stores the pair's pre-fix checkout (repo_dir) and its venv (python).
 They come from pairs_verified.json, so they are only right on the machine that ran verify_candidates.py.
 On a new machine: run verify_candidates.py, then either rebuild the prompts (build_prompts.py) or
 rewrite the paths in existing files:
-    python remap_paths.py pairs_verified.json prompts.jsonl generations/generations.jsonl
+    python remap_paths.py pairs_verified.json prompts.jsonl prompts_R.jsonl generations_N_F_R/generations.jsonl
 
 ## Other scripts
 - validate_pairs.py : the checks themselves; also works on a hand-written pairs.json
   (see pairs.example.json; demo/ has one toy pair of each kind:
   `cd demo && python ../validate_pairs.py pairs.json` after setting "python" in demo/pairs.json).
-- screen_fixes.py   : produced the screening columns of idoft_shortlist.csv from IDoFT's py-data.csv.
+- screen_fixes.py   : produced the screening columns of idoft_shortlist.csv from the IDoFT py-data.csv rows
+  that have a GitHub fix PR (stage 1): `python screen_fixes.py stage1_all.csv idoft_shortlist.csv`.
+  For each candidate it fetches the PR, records which files the fix touched and its size, and sorts it
+  into tiers: A merged fix inside the test function, B unmerged PR, C fix outside the test function,
+  D fix changes non-test code, E screen error. Needs pandas.
+- filter_matched42.py : restricts generations or evaluation results to the 42 analysed targets (above).
