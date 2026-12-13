@@ -54,6 +54,20 @@ venv python and where to save the generated test) and prompts_preview.md (readab
 All conditions share one template; only the example slot changes. Examples are the test function
 plus the context it depends on (imports, module-level state, fixtures, class attributes, setup).
 
+## Condition R (BM25 retrieval) and the retrieval analysis
+    python build_prompts.py pairs_verified.json targets.csv --skip-capped --conditions R --out prompts_R.jsonl
+    python generate_ollama.py prompts_R.jsonl --model gemma4:latest --num-predict 8192 --out generations_R
+    python evaluate_generated.py generations_R/generations.jsonl pairs_verified.json --prompts prompts_R.jsonl --out evaluation_R
+    python analyze_retrieval.py prompts_R.jsonl pairs_verified.json --kept kept_pairs_tierA.csv \
+           --eval evaluation_R/eval_samples.csv --eval-tests evaluation_R/eval_tests.csv
+R shows the 3 tests of the pre-fix test suite most similar to the target (BM25, k1=1.5, b=0.75; query =
+target name + code; every test function in the suite is a candidate, flaky ones included). Each record
+keeps the ranked tests in `retrieved`. analyze_retrieval.py reports how often retrieval picks the pair's
+own flaky test, a verified flaky test of any of our pairs, or a risky test (flaky marker, or Ruff
+DTZ/S311/S108/S113/PLW0603/RUF012), and, with evaluation files holding R and N rows, R vs. N flakiness
+(flaky files, flaky tests, flaky among passing, coverage, per target). Writes retrieval_report.csv.
+Needs ruff (pip install ruff).
+
 ## Generating tests with Ollama
     ollama pull qwen2.5-coder:7b
     python generate_ollama.py prompts.jsonl --model qwen2.5-coder:7b --conditions N F --limit 4   # trial

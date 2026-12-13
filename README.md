@@ -29,18 +29,18 @@ test run twice in one process) and labelled stable, flaky or broken.
 | `pairs_verified.json` | verified pairs: checkout, venv and fixed test file per pair (paths are machine-specific, see below) |
 | `targets.csv` | hand-picked target functions (42 used after the per-project cap) |
 | `prompts.jsonl`, `prompts_preview.md` | prompts for N, F, X, FX |
+| `prompts_R.jsonl` | R prompts, with the 3 BM25-retrieved tests recorded per target (`retrieved`) |
+| `retrieval_report.csv` | per target: which tests BM25 retrieved, and whether they are the pair's own flaky test, a verified flaky test, or risky (`analyze_retrieval.py`) |
 | `prompts_S_ranked.jsonl` | S prompts after the static check, with the full BM25 ranking per target (input to the S rerun check) |
 | `prompts_S.jsonl` | final S prompts (after the rerun check) |
 | `example_rerun_checks.csv` | every candidate example S checked, and why it was admitted or dropped |
-| `generations_X_FX/`, `generations_S/` | generated tests: `code/` (extracted test files), `raw/` (full model replies), `generations.jsonl` (one line per sample) |
-| `evaluation_X_FX_matched42/`, `evaluation_S/` | evaluation results on the 42 analysed targets: `eval_samples.csv` (per file), `eval_tests.csv` (per test), `summary.csv` (per condition) |
+| `generations_N_F/`, `generations_R/`, `generations_X_FX/`, `generations_S/` | generated tests: `code/` (extracted test files), `raw/` (full model replies), `generations.jsonl` (one line per sample) |
+| `evaluation_N_F/`, `evaluation_R/`, `evaluation_X_FX_matched42/`, `evaluation_S/` | evaluation results on the 42 analysed targets: `eval_samples.csv` (per file), `eval_tests.csv` (per test), `summary.csv` (per condition) |
 | `evaluation_X_FX/` | X / FX evaluation on all 46 targets (before the per-project cap) |
 | `logs/` | run logs |
 | `demo/` | toy project with one pair of each flakiness kind, for trying `validate_pairs.py` |
 | `docs/PIPELINE.md` | detailed notes on every pipeline step |
 
-Conditions N, F and R (generations, evaluations, `prompts_R.jsonl`, `analyze_retrieval.py`) are added by
-the other team members.
 
 ## Requirements
 
@@ -63,6 +63,8 @@ static check.
 3. **Build the prompts:**
 
        python build_prompts.py pairs_verified.json targets.csv --skip-capped                          # N F X FX
+       python build_prompts.py pairs_verified.json targets.csv --skip-capped --conditions R \
+              --out prompts_R.jsonl                                                                         # R (BM25)
        python build_steady_prompts.py pairs_verified.json targets.csv --conditions S --skip-capped \
               --out prompts_S_ranked.jsonl                                                                  # S, static check
 
@@ -75,7 +77,15 @@ static check.
 
        python evaluate_generated.py generations/generations.jsonl pairs_verified.json --out evaluation
 
-6. **SteadyRAG end to end** (rerun check on the examples, then generation and evaluation):
+6. **Retrieval analysis (RQ3):** how often BM25 picks the pair's own flaky test, a verified flaky test, or a
+   risky one (flaky marker or Ruff rule), and R vs. N flakiness:
+
+       python analyze_retrieval.py prompts_R.jsonl pairs_verified.json --kept kept_pairs_tierA.csv \
+              --eval evaluation_R/eval_samples.csv --eval-tests evaluation_R/eval_tests.csv
+
+   The evaluation files must hold both R and N rows (concatenate them, or evaluate R and N together).
+
+7. **SteadyRAG end to end** (rerun check on the examples, then generation and evaluation):
 
        bash run_S.sh
 

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """
-Build the generation prompts for conditions N, F, X and FX.
+Build the generation prompts for conditions N, F, X, FX and R.
 
 Every prompt uses the SAME template; only the example slot changes:
   N   no example
   F   the flaky test (from the pre-fix commit)
   X   the same test after the fix
   FX  both, labelled "before" and "after" the developer's fix
+  R   realistic retrieval: the 3 tests from the project's test suite (at the pre-fix commit)
+      most similar to the target function, found with BM25 keyword search - what an ordinary
+      retrieval-augmented generator would show. The retrieved tests are recorded in each R record
+      ("retrieved"), so you can check how often retrieval picks flaky or risky tests.
 
 The example is the test function PLUS the context it depends on, extracted from the test file:
 imports, module-level variables/helpers it uses, fixtures it takes (defined in the same file),
@@ -22,9 +26,12 @@ Output:  prompts.jsonl        (one JSON object per target x condition)
 Usage:
   python build_prompts.py pairs_verified.json targets.csv
   python build_prompts.py pairs_verified.json targets.csv --conditions N F FX --skip-capped
+  python build_prompts.py pairs_verified.json targets.csv --conditions R --out prompts_R.jsonl
 """
 import argparse
 import ast
+import keyword
+import math
 import csv
 import json
 import re
@@ -67,6 +74,13 @@ After the fix:
 {after}
 ```
 """
+
+EXAMPLE_R = """
+Here are existing tests from this project's test suite, to show how tests are written in this project:
+{blocks}
+"""
+
+R_TOP_K = 3
 
 HOOKS = {"setup_module", "teardown_module", "setup_function", "teardown_function", "setUpModule", "tearDownModule"}
 CLASS_HOOKS = {"setup_method", "teardown_method", "setup_class", "teardown_class", "setUp", "tearDown",
@@ -274,13 +288,106 @@ def target_source(repo, target_file, target, fallback):
     return dedent_block("\n".join(lines))
 
 
+# ------------------------------------------------------------------ BM25 retrieval (condition R)
+
+SKIP_DIRS = {".git", ".tox", ".nox", "venv", ".venv", "env", "node_modules", "build", "dist",
+             "site-packages", "__pycache__", ".eggs"}
+STOP = set(keyword.kwlist) | {"self", "cls", "assert", "none", "true", "false"}
+
+
+def tokenize(text):
+    """Identifiers and words, split on snake_case and camelCase, lowercased; Python keywords dropped."""
+    out = []
+    for w in re.findall(r"[A-Za-z][A-Za-z0-9]*", text):
+        for part in re.findall(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|[0-9]+", w) or [w]:
+            part = part.lower()
+            if len(part) > 1 and part not in STOP:
+                out.append(part)
+    return out
+
+
+def is_test_file(rel):
+    name = Path(rel).name
+    return (name.startswith("test_") or name.endswith("_test.py")) and not name.startswith("test_gen_")
+
+
+def collect_tests(repo):
+    """Every test function in the checkout's test files: [(node_id, file, source)]."""
+    tests = []
+    for path in sorted(Path(repo).rglob("*.py")):
+        rel = path.relative_to(repo).as_posix()
+        if any(part in SKIP_DIRS for part in Path(rel).parts[:-1]) or not is_test_file(rel):
+            continue
+        try:
+            src = path.read_text(errors="ignore")
+            tree = ast.parse(src)
+        except Exception:
+            continue
+
+        def walk(body, prefix):
+            for n in body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith("test"):
+                    tests.append(("::".join([rel, *prefix, n.name]), rel, ast.get_source_segment(src, n) or ""))
+                elif isinstance(n, ast.ClassDef):
+                    walk(n.body, prefix + [n.name])
+        walk(tree.body, [])
+    return tests
+
+
+class BM25:
+    """Okapi BM25 (k1=1.5, b=0.75), the standard parameters used by rank_bm25 and Lucene."""
+
+    def __init__(self, docs, k1=1.5, b=0.75):
+        self.docs, self.k1, self.b = docs, k1, b
+        self.avgdl = sum(map(len, docs)) / max(len(docs), 1)
+        df = {}
+        for d in docs:
+            for w in set(d):
+                df[w] = df.get(w, 0) + 1
+        n = len(docs)
+        self.idf = {w: math.log((n - f + 0.5) / (f + 0.5) + 1) for w, f in df.items()}
+        self.tf = [{} for _ in docs]
+        for tf, d in zip(self.tf, docs):
+            for w in d:
+                tf[w] = tf.get(w, 0) + 1
+
+    def scores(self, query):
+        out = []
+        for tf, d in zip(self.tf, self.docs):
+            s = 0.0
+            for w in query:
+                f = tf.get(w)
+                if f:
+                    s += self.idf[w] * f * (self.k1 + 1) / (f + self.k1 * (1 - self.b + self.b * len(d) / self.avgdl))
+            out.append(s)
+        return out
+
+
+_SUITE_CACHE = {}
+
+
+def retrieve(repo, query_text, k=R_TOP_K):
+    """Top-k test functions of the repo's suite for the query, best first: [(node_id, score)]."""
+    key = str(repo)
+    if key not in _SUITE_CACHE:
+        tests = collect_tests(repo)
+        _SUITE_CACHE[key] = (tests, BM25([tokenize(n.split("::")[-1] + " " + src) for n, _, src in tests]))
+    tests, bm = _SUITE_CACHE[key]
+    if not tests:
+        return []
+    sc = bm.scores(tokenize(query_text))
+    order = sorted(range(len(tests)), key=lambda i: (-sc[i], tests[i][0]))
+    return [(tests[i][0], round(sc[i], 3)) for i in order[:k] if sc[i] > 0]
+
+
 # ------------------------------------------------------------------ main
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pairs_json")
     ap.add_argument("targets_csv")
-    ap.add_argument("--conditions", nargs="+", default=["N", "F", "X", "FX"])
+    ap.add_argument("--conditions", nargs="+", default=["N", "F", "X", "FX"],
+                    help="any of N F X FX R")
     ap.add_argument("--skip-capped", action="store_true", help="leave out pairs over the per-project cap")
     ap.add_argument("--out", default="prompts.jsonl")
     ap.add_argument("--preview", default="prompts_preview.md")
@@ -309,6 +416,18 @@ def main():
         target_id = f"{t['pair_id']}::{t['target']}"
         save_dir = str(Path(p["test_file"]).parent)
         safe = re.sub(r"\W+", "_", t["target"]).strip("_")
+        tsrc = target_source(repo, t["target_file"], t["target"], t["target_source"])
+        retrieved, retrieved_examples = [], []
+        if "R" in a.conditions:
+            # query = the target function (name + code + docstring), as a RAG test generator would use
+            for rank, (nid, score) in enumerate(retrieve(repo, t["target"].replace(".", " ") + " " + tsrc), 1):
+                ex = extract_example((repo / nid.split("::")[0]).read_text(errors="ignore"), nid)
+                if ex is None:
+                    continue
+                retrieved.append({"rank": rank, "test": nid, "score": score})
+                retrieved_examples.append(ex)
+            if not retrieved:
+                problems.append(f"{t['pair_id']}: BM25 found no test for {t['target']}")
         for cond in a.conditions:
             if cond == "N":
                 example = ""
@@ -318,6 +437,9 @@ def main():
                 example = EXAMPLE_ONE.format(code=after.rstrip())
             elif cond == "FX":
                 example = EXAMPLE_FX.format(before=before.rstrip(), after=after.rstrip())
+            elif cond == "R":
+                example = EXAMPLE_R.format(blocks="".join(f"\n```python\n{e.rstrip()}\n```\n"
+                                                          for e in retrieved_examples))
             else:
                 sys.exit(f"unknown condition {cond}")
             save_path = f"{save_dir}/test_gen_{safe}_{cond}.py".lstrip("./")
@@ -325,8 +447,7 @@ def main():
                 project=p.get("project", ""), target=t["target"], target_file=t["target_file"],
                 import_line=import_line(t["target_file"], t["target"]),
                 class_context=class_context(repo, t["target_file"], t["target"]),
-                target_source=target_source(repo, t["target_file"], t["target"], t["target_source"]),
-                example=example, save_path=save_path)
+                target_source=tsrc, example=example, save_path=save_path)
             records.append({
                 "prompt_id": f"{target_id}::{cond}", "pair_id": t["pair_id"], "target_id": target_id,
                 "condition": cond, "project": p.get("project", ""), "pattern": t.get("pattern", ""),
@@ -336,7 +457,9 @@ def main():
                 # tests are run in this checkout; the fixed example comes from fix_commit
                 "prefix_commit": p.get("fix_base", ""), "fix_commit": p.get("fix_head", ""),
                 "python": p["python"], "example_flaky": before if cond in ("F", "FX") else "",
-                "example_fixed": after if cond in ("X", "FX") else "", "prompt": prompt,
+                "example_fixed": after if cond in ("X", "FX") else "",
+                "retrieved": retrieved if cond == "R" else [],
+                "example_retrieved": retrieved_examples if cond == "R" else [], "prompt": prompt,
             })
 
     with open(a.out, "w") as f:

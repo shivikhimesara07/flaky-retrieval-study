@@ -28,6 +28,7 @@ Usage:
 import argparse
 import ast
 import json
+import platform
 import re
 import sys
 import time
@@ -81,13 +82,23 @@ def ollama_chat(host, model, prompt, options, timeout, think=None, progress=None
 
 
 def check_server(host, model):
+    """Exit with a clear message if Ollama or the model is missing. Returns info on the exact build."""
     try:
         with urllib.request.urlopen(f"{host}/api/tags", timeout=10) as r:
-            models = [m["name"] for m in json.loads(r.read()).get("models", [])]
+            entries = json.loads(r.read()).get("models", [])
     except Exception as e:
         sys.exit(f"Cannot reach Ollama at {host} ({e}). Start it with `ollama serve`.")
-    if not any(m == model or m.split(":")[0] == model or m == model + ":latest" for m in models):
-        sys.exit(f"Model {model!r} is not pulled. Run: ollama pull {model}\nAvailable: {', '.join(models) or 'none'}")
+    match = [m for m in entries if m.get("name") in (model, model + ":latest")]
+    if not match:
+        names = ", ".join(m.get("name", "?") for m in entries) or "none"
+        sys.exit(f"Model {model!r} is not pulled. Run: ollama pull {model}\nAvailable: {names}")
+    m = match[0]
+    d = m.get("details") or {}
+    info = {"model_digest": (m.get("digest") or "")[:12], "model_quantization": d.get("quantization_level", ""),
+            "model_parameter_size": d.get("parameter_size", "")}
+    print(f"Model build: {model}  id={info['model_digest'] or '?'}  quantization={info['model_quantization'] or '?'}"
+          f"  size={info['model_parameter_size'] or '?'}", flush=True)
+    return info
 
 
 # ------------------------------------------------------------------ code extraction
@@ -166,7 +177,7 @@ def main():
     print(f"{len(prompts)} prompts x {a.samples} samples; {len(jobs)} to generate with {a.model}", flush=True)
     if not jobs:
         return
-    check_server(a.host, a.model)
+    build = check_server(a.host, a.model)
     think = {"auto": None, "on": True, "off": False}[a.think]
     print("Sending the first request (the first one also loads the model, which can take a minute)...",
           flush=True)
@@ -184,7 +195,10 @@ def main():
                "target": p["target"], "target_file": p.get("target_file", ""),
                "save_path": p["save_path"], "repo_dir": p["repo_dir"],
                "python": p["python"], "prefix_commit": p.get("prefix_commit", ""),
-               "model": a.model, "options": options}
+               "model": a.model, **build, "machine": platform.node(), "os": platform.system(),
+               # auto = not sent, so the model's own default applies (gemma4: thinking on)
+               "think": a.think,
+               "options": options}
         try:
             last_print = [0.0]
 
@@ -202,6 +216,7 @@ def main():
                 print("\r" + " " * 70 + "\r", end="")
             text = resp.get("message", {}).get("content", "")
             code, status = extract_code(text)
+            rec["thinking_chars"] = len(resp.get("message", {}).get("thinking", "") or "")
             pe = resp.get("prompt_eval_count") or 0
             rec.update(status=status, prompt_tokens=pe, output_tokens=resp.get("eval_count"),
                        seconds=round(time.time() - t0, 1),
