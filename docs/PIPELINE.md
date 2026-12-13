@@ -56,10 +56,12 @@ plus the context it depends on (imports, module-level state, fixtures, class att
 
 ## Condition R (BM25 retrieval) and the retrieval analysis
     python build_prompts.py pairs_verified.json targets.csv --skip-capped --conditions R --out prompts_R.jsonl
-    python generate_ollama.py prompts_R.jsonl --model gemma4:latest --num-predict 8192 --out generations_R
-    python evaluate_generated.py generations_R/generations.jsonl pairs_verified.json --prompts prompts_R.jsonl --out evaluation_R
+    python generate_ollama.py prompts_R.jsonl --model gemma4:latest --num-predict 8192 --out generations
+    python evaluate_generated.py generations/generations.jsonl pairs_verified.json --prompts prompts_R.jsonl --out evaluation
     python analyze_retrieval.py prompts_R.jsonl pairs_verified.json --kept kept_pairs_tierA.csv \
-           --eval evaluation_R/eval_samples.csv --eval-tests evaluation_R/eval_tests.csv
+           --eval evaluation_N_F_R_matched42/eval_samples.csv --eval-tests evaluation_N_F_R_matched42/eval_tests.csv
+(In the repo, N, F and R share one generations and one evaluation folder: generations_N_F_R/,
+evaluation_N_F_R/ for all 46 targets, evaluation_N_F_R_matched42/ for the 42 analysed ones.)
 R shows the 3 tests of the pre-fix test suite most similar to the target (BM25, k1=1.5, b=0.75; query =
 target name + code; every test function in the suite is a candidate, flaky ones included). Each record
 keeps the ranked tests in `retrieved`. analyze_retrieval.py reports how often retrieval picks the pair's

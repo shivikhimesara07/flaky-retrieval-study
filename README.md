@@ -34,9 +34,9 @@ test run twice in one process) and labelled stable, flaky or broken.
 | `prompts_S_ranked.jsonl` | S prompts after the static check, with the full BM25 ranking per target (input to the S rerun check) |
 | `prompts_S.jsonl` | final S prompts (after the rerun check) |
 | `example_rerun_checks.csv` | every candidate example S checked, and why it was admitted or dropped |
-| `generations_N_F/`, `generations_R/`, `generations_X_FX/`, `generations_S/` | generated tests: `code/` (extracted test files), `raw/` (full model replies), `generations.jsonl` (one line per sample) |
-| `evaluation_N_F/`, `evaluation_R/`, `evaluation_X_FX_matched42/`, `evaluation_S/` | evaluation results on the 42 analysed targets: `eval_samples.csv` (per file), `eval_tests.csv` (per test), `summary.csv` (per condition) |
-| `evaluation_X_FX/` | X / FX evaluation on all 46 targets (before the per-project cap) |
+| `generations_N_F_R/`, `generations_X_FX/`, `generations_S/` | generated tests: `code/` (extracted test files), `raw/` (full model replies), `generations.jsonl` (one line per sample) |
+| `evaluation_N_F_R_matched42/`, `evaluation_X_FX_matched42/`, `evaluation_S/` | evaluation results on the 42 analysed targets: `eval_samples.csv` (per file), `eval_tests.csv` (per test), `summary.csv` (per condition) |
+| `evaluation_N_F_R/`, `evaluation_X_FX/` | N / F / R and X / FX evaluations on all 46 targets (before the per-project cap) |
 | `logs/` | run logs |
 | `demo/` | toy project with one pair of each flakiness kind, for trying `validate_pairs.py` |
 | `docs/PIPELINE.md` | detailed notes on every pipeline step |
@@ -81,9 +81,10 @@ static check.
    risky one (flaky marker or Ruff rule), and R vs. N flakiness:
 
        python analyze_retrieval.py prompts_R.jsonl pairs_verified.json --kept kept_pairs_tierA.csv \
-              --eval evaluation_R/eval_samples.csv --eval-tests evaluation_R/eval_tests.csv
+              --eval evaluation_N_F_R_matched42/eval_samples.csv \
+              --eval-tests evaluation_N_F_R_matched42/eval_tests.csv
 
-   The evaluation files must hold both R and N rows (concatenate them, or evaluate R and N together).
+   The evaluation files must hold both R and N rows, as `evaluation_N_F_R_matched42/` does.
 
 7. **SteadyRAG end to end** (rerun check on the examples, then generation and evaluation):
 
@@ -102,3 +103,7 @@ that ran step 1. On a new machine, run step 1, then rewrite the paths:
 Over 42 targets (126 generated files per condition), the share of flaky files was N 2.5%, F 15.2%, X 7.3%,
 FX 8.0%, R 9.8% and S 8.0%. The per-condition numbers are in each evaluation folder's `summary.csv`;
 the report explains how files were filtered to the 42 analysed targets.
+
+**Note on `generations_N_F_R/generations.jsonl`.** Three N samples (`parso__test_permission_error__9::Grammar.parse::N`
+sample 0 and `yamicache__test_main__16::Cache.cached::N` samples 1 and 2) have no line in this file; their
+test files are in `code/` and `raw/`, and they are evaluated like every other sample.
